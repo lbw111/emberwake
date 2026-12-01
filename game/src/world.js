@@ -15,9 +15,9 @@ EW.createWorld = function() {
   }
   for(let i=0;i<1400;i++) { const x=200+rand()*2200,y=200+rand()*1900; decor.push({x,y,s:rand(),a:rand()*Math.PI*2,type:rand()}); }
   return { resources, decor, structures:[], enemies:[{type:'crab',x:1530,y:1280,hp:36,maxHp:36,cooldown:2,windup:0,stun:0,angle:0,seed:3}], particles:[], texts:[],
-    player:{x:1150,y:1195,hp:100,hunger:92,stamina:100,angle:0,invulnerable:0,attack:0,dodge:0,step:0},
+    player:{x:1150,y:1195,hp:100,hunger:84,stamina:100,angle:0,invulnerable:0,attack:0,dodge:0,step:0},
     inventory:{wood:2,stone:1,reed:0,fruit:1,salt:0,meal:0}, time:20, alive:0, day:1, phase:'DAY',
-    beaconLevel:0, beaconHold:0, spear:1, gathered:0, built:0, kills:0, spawnTimer:22, gatherCooldown:0,
+    beaconLevel:0, beaconHold:0, signalJammed:false, spear:1, gathered:0, built:0, kills:0, spawnTimer:22, gatherCooldown:0, pickupFlash:{},
     messages:[{text:'The tide took everything. Keep the last light alive.',life:7}], objectives:{gather:false,fire:false}, ended:null };
 };
 EW.tell = function(w,text) { w.messages.unshift({text,life:5}); w.messages=w.messages.slice(0,3); const a=document.getElementById('announcer'); if(a) a.textContent=text; };

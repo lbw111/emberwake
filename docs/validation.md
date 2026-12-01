@@ -1,64 +1,89 @@
-# Validation — 2026-12-01
+# Validation — polished revision, 2026-12-01
 
-The playable game and submission screenshots were tested in desktop Google Chrome
-on macOS. Playwright drove keyboard and mouse input. No game resources, clock,
-health, enemies or buildings were injected to create the submitted screenshots.
-Screenshots are single, uncomposited browser renders at 1280 × 800.
+This document describes the polished revision prepared for the second submission.
+The user authorized submitting it after local validation. These tests describe the
+artifact itself; platform acceptance is checked separately after upload. The earlier
+accepted entry was commit
+`d9f0c0bfeeaa23e00023eae4c9d5a4e9d1b5acef`.
 
-## Observed gameplay
+## Actual Chrome playthrough
 
-A fresh watch completed the full gather → build → repair → defend → rescue loop.
-The player gathered resources, built a hearth, breakwater, snare and salt lantern,
-cooked food, repaired all three beacon stages, fought night creatures and reached
-dawn with the rescue condition satisfied. The observed final state was `won` at
-215.002 seconds of simulation, with 100 health, 12 kills and four structures built.
-The browser reported no JavaScript errors.
+Desktop Google Chrome on macOS was driven with Playwright keyboard and mouse input.
+A fresh watch completed gathering, cooking, construction, all three beacon repairs,
+night defense and rescue at 215.002 seconds of simulation, with 100 health,
+14 defeated creatures and four structures built. A second run continued the game's
+own saved dusk progress, reached rescue at 215.011 seconds, and provided additional
+night-combat screenshots. Both reported no JavaScript errors.
 
-The automation initially treated either terminal state as a stop exception; its
-saved report explicitly records `ended: "won"`. This is a driver reporting detail,
-not a game failure. The game displays its rescue ending normally.
+The driver read world positions to navigate but did not inject resources, health,
+enemies, structures, clock values or victory. Continued play loaded the game's own
+localStorage save through its normal Continue button. Captures are individual,
+uncomposited browser frames, not illustrations or reconstructed scenes.
 
-A separate Chrome context with networking disabled opened `game/index.html`
-directly through `file://`. It verified movement, pausing, the field guide freezing
-simulation, mute, stamina consumption on dodge, and no inventory deduction for
-unaffordable crafting. No HTTP requests or console exceptions were observed.
-The GitHub Pages deployment also returned HTTP 200 and passed a separate Chrome
-start-and-movement check without JavaScript errors.
+A separate Chrome context disabled networking and opened `game/index.html` through
+`file://`. Movement, pausing, guide freeze, sound toggle, dodge stamina and inventory
+preservation on unaffordable crafting passed. There were zero HTTP requests and
+zero JavaScript errors. The local HTTP preview also returned HTTP 200.
 
-During testing, quick-click construction input and pause during construction were
-fixed, and the camera and fog were adjusted to keep threats and the beacon readable.
+## Rule and compatibility checks
+
+`node tests/survival-scenarios.mjs` passes nine isolated scenarios:
+
+- A hound warns before charging and keeps its original direction after a sidestep.
+- Staying in the charge path causes one hit.
+- A moth drains fuel; an extinguished lantern loses its ward until refuelled.
+- A nearby moth jams the beacon; removing it resumes signal progress and rescue.
+- Fire repels hounds, and a spent snare cannot trigger twice.
+- Old lantern saves migrate once; a spent new lantern stays spent after reload.
+- A hound charging in an old save resumes with a finite direction.
+- A completed beacon does not block refuelling a nearby lantern.
+- Night travel consumes food; starvation hurts; eating restores hunger.
+
+These isolated rule tests construct states for assertions. Screenshot playthroughs
+use real input only. All 12 game JavaScript files pass Node syntax checks, and
+`git diff --check` is clean. Visual inspection confirmed readable night silhouettes,
+charge warnings, light-drain labels and the keeper remaining visible beside lamps.
 
 ## Screenshot evidence
 
-| File | State and evidence |
-| --- | --- |
-| `01-keep-the-last-light.jpg` | Night cover: player in the world, night clock, health and hunger readings, six inventory slots, gathered resources, four constructed objects, repaired beacon and visible brine hound. |
-| `02-the-first-refuge.jpg` | Daytime gathering and first refuge, with the beacon partly repaired. |
-| `03-the-fog-arrives.jpg` | Dusk preparations, constructed camp and restored beacon before the night defense. |
+| File | Observed state | Bytes |
+| --- | --- | ---: |
+| `01-keep-the-last-light.jpg` | Night cover: keeper, night clock, health/hunger numbers, six inventory slots, gathered materials, hearth, salt lantern, breakwater and snare. A hound is held back by light while a moth drains the hearth; the beacon reports JAMMED. | 163,010 |
+| `02-the-first-refuge.jpg` | Daytime wood gathering, pickup feedback, cooked food, first camp and partly repaired beacon. | 151,843 |
+| `03-the-fog-arrives.jpg` | Dusk, four built structures, fully repaired beacon and the remaining material budget before the night. | 157,855 |
+| `04-defend-the-light.jpg` | Late-night hound charge, spear-hit feedback, damaged breakwater and a salt ward with 15 seconds of fuel left. | 158,837 |
 
-All three are genuine rendered game frames, JPEG format, at 1280 × 800, each below
-256 KiB. The first filename is the cover.
+All four are real JPEG renders at 1280 × 800. Each is below 256 KiB; the first
+filename is the cover. The cover and late-night frame were selected from the
+continued, input-driven watch. The day and dusk frames are from the fresh watch.
 
-## Build and provenance
+## Build verification
 
-The build uses Node 22.22.0 and only standard-library imports. It copies `game/` and
-`screenshots/` and invokes the unmodified kit's `buildDossier`. Two fresh build
-directories were compared by file path and SHA-256, including the dossier. A fresh
-call to the official builder reproduces the dossier byte for byte. File counts,
-sizes, path lengths and the absence of symlinks were checked against the kit caps.
-The final output contains 18 files and 21 total entries, totaling 1,121,271 bytes;
-the dossier is 633,966 bytes. Screenshot sizes are 136,765, 151,429 and 145,258 bytes.
+Node 22.22.0 ran `main.ts` into two fresh directories, using standard-library imports
+and no package installation. The builds completed in 86 ms and 74 ms on this Mac.
+Their relative paths, file sizes and SHA-256 hashes are identical. A separate call
+to the unmodified official `buildDossier` reproduces `dossier.json` byte for byte.
 
-The official vendor SHA-256 is
+The artifact has 19 files and 22 total entries, totaling 1,595,812 bytes. The game
+has 15 entries and 59,910 bytes. The dossier is 904,357 bytes. Game/output counts,
+sizes, path lengths, screenshot dimensions and the absence of symbolic links were
+checked against the competition caps. These are local checks, not a new platform
+acceptance result.
+
+The unchanged vendor SHA-256 is
 `dc67187521b24025ff952f8c231485a6eb92d6d71d29edd2a08154ffb4376129`.
 
-The competition receives a separate bundle of the four persisted Codex sessions:
-the implementation session and three earlier skill-research sessions. The bundle
-explicitly declares its export limitations. All public history supplied by Codex's
-official app-server export is retained and attached unchanged for audit. Its
-expanded command and edit callbacks are grouped by the actual model-response
-boundaries; original event times and exact provider usage accompany them. Protected
-platform instructions and encrypted payloads are not exposed by that API. The
-official local transcript checks are
-run before submission; no messages, code events, timestamps or token counts are
-invented to satisfy them.
+Local evidence is retained under `output/`: `polish-validation.json`,
+`playwright/watch-report.json`, `playwright/offline-report.json`, and the genuine
+capture candidates. The original submitted screenshots are backed up separately
+under `output/baseline/screenshots/`.
+
+## Earlier submitted revision
+
+The earlier public commit passed the platform's checks and is still the submitted
+entry. Its recorded acceptance result and authentic coding-agent provenance remain
+under `competition/`; those records have not been replaced by local polish results.
+The new submission includes a refreshed export of the complete public coding-agent
+history, original response boundaries and exact recorded provider usage, with the
+same explicit API export limitations as the earlier entry. No messages, times,
+token counts or code are fabricated to fill a gap.

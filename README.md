@@ -6,8 +6,9 @@
 
 Keep the last light alive on a drowned coast. Gather driftwood, shale, reeds and sea
 fruit; build a refuge, cook, set snares, and restore the beacon to call a rescue ship.
-Fire repels brine hounds but attracts lantern-eating moths. Every piece of wood is a
-choice between warmth, defenses and the way home.
+Fire repels brine hounds but attracts lantern-eating moths. Salt lanterns need glow
+salt to stay lit. Every piece of wood is a choice between warmth, defenses and the
+way home.
 
 An original desktop survival game with Canvas illustrations and synthesized audio.
 The game has no external assets, dependencies or network requests. MIT licensed.
@@ -15,6 +16,9 @@ The game has no external assets, dependencies or network requests. MIT licensed.
 ## Play
 
 [Play in your browser](https://lbw111.github.io/emberwake/game/).
+
+The polished revision adds directional hound charges, moths that drain lamps and
+jam the beacon, fuelled salt wards, clearer night lighting and stronger hit feedback.
 
 Open `game/index.html` in desktop Chrome, or serve the directory:
 
@@ -36,12 +40,13 @@ Local progress saves every ten seconds; choose **Continue your watch** to return
 | 5 | Cook two sea fruits at a burning hearth |
 | 6 | Temper the spear permanently |
 | Q | Eat cooked food first, otherwise raw fruit |
-| F | Repair the nearby beacon or feed a hearth |
+| F | Repair the nearby beacon; fuel a hearth with wood or a lantern with salt |
 | P / H / M | Pause / field guide / sound |
 
 Repair all three beacon stages, hold its signal for at least 30 seconds of night,
-and survive to dawn. Hounds telegraph their strikes. Dodge away or keep a fire
-between you and them. Moths drain lit structures, so defend the light itself.
+and survive to dawn. Hounds mark their charge direction before lunging; dodge
+sideways or keep a fire between you and them. Moths drain lit structures and jam
+the beacon when close to it, so defend the light itself.
 Fruit and reeds regrow each morning. Death and rescue both allow a fresh watch.
 
 ## Build the competition artifact
@@ -67,6 +72,8 @@ audio, saving and the application loop each have separate modules.
 
 See `docs/design.md` for design intent and `docs/validation.md` for observed tests.
 Coding-agent provenance is supplied with the competition entry.
+
+Focused rule checks run with `node tests/survival-scenarios.mjs` (nine scenarios).
 
 ---
 

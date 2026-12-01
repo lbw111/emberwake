@@ -4,8 +4,9 @@ An original, offline survival game about keeping a drowned coast's last beacon a
 
 The keeper gathers driftwood, shale, reeds and sea fruit. Wood is shared between fire,
 construction and beacon repairs. Raw fruit keeps hunger at bay; cooking it spends fuel
-but heals. Reeds make snares and lanterns. Monsters leave luminous salt, needed to repair
-the beacon, so hiding forever cannot win. Repair three beacon stages and hold its light
+but heals. Reeds make snares and lanterns. Luminous salt can be gathered from coastal
+deposits or earned in combat; it is shared by beacon repairs, lantern fuel and the
+spear upgrade. Repair three beacon stages and hold the beacon's light
 through a night to guide the rescue ship home.
 
 The day lasts 100 seconds, dusk 25, night 90 and dawn 25. Shore crabs are present by day;
@@ -24,7 +25,24 @@ Source boundaries: settings/recipes, input, world generation, survival simulatio
 crafting, enemy behavior, audio, illustration primitives, world rendering, HUD,
 save management, and application lifecycle. Official vendor is copied byte for byte.
 
+Polished revision: local light now cuts openings in the night
+overlay, preserving saturated surfaces instead of washing them out. Keeper and
+creature silhouettes are stronger; threat labels and health bars render above the
+lighting. Hounds mark a directional charge for 0.8 seconds before committing to it.
+Hits briefly slow time and flash the struck creature; gathered inventory slots pulse.
+
+Lanterns last 120 seconds and consume one glow salt to restore 60 seconds. Moths drain
+15 seconds of light per attack and jam the beacon while within 160 units. Clearing
+them resumes its 30-second night signal. Night travel consumes more food, and spear
+attacks slow stamina recovery, giving preparation and deliberate dodges more value.
+Existing version-1 saves migrate lanterns once; new saves preserve exhausted fuel.
+Old charging enemies receive a valid attack direction on load. Nearby lamps remain
+refuellable after the beacon is completed. World labels move aside when they would
+cover the keeper, preserving the silhouette during crowded camp combat.
+
 Acceptance: playable gather → craft → defend → beacon rescue; meaningful resource
 tradeoffs; Chrome keyboard and mouse test; real day/dusk/night screenshots; no runtime
-requests; deterministic Node 22 output and byte-identical official dossier; valid
-repository metadata, provenance bundle, and accepted competition submission.
+requests; deterministic Node 22 output and byte-identical official dossier. The
+earlier entry has already passed competition acceptance. This revision has completed
+local validation and is prepared for a new competition submission; the server's
+acceptance is checked separately after upload.

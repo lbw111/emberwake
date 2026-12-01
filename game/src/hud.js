@@ -1,7 +1,7 @@
 'use strict';
 EW.panel = function(c,x,y,w,h,alpha=.92){c.fillStyle=`rgba(16,39,43,${alpha})`;c.fillRect(x,y,w,h);c.strokeStyle='#a7ac7c55';c.lineWidth=1;c.strokeRect(x+.5,y+.5,w-1,h-1);c.fillStyle='#dfc58f';for(const [a,b] of [[x,y],[x+w-3,y],[x,y+h-3],[x+w-3,y+h-3]])c.fillRect(a,b,3,3);};
 EW.text = function(c,text,x,y,size=14,color='#dfddbd',font='sans-serif',align='left'){c.font=`${size}px ${font}`;c.fillStyle=color;c.textAlign=align;c.fillText(text,x,y);};
-EW.drawMeter = function(c,x,y,label,value,color,width=159){EW.text(c,label,x,y,10,'#a8bdb0','monospace');EW.text(c,`${Math.ceil(value)} / 100`,x+width,y,12,'#f2e3bc','monospace','right');c.fillStyle='#071f27';c.fillRect(x,y+9,width,7);c.fillStyle=color;c.fillRect(x,y+9,width*value/100,7);};
+EW.drawMeter = function(c,x,y,label,value,color,width=159){EW.text(c,label,x,y,12,'#c7dccb','monospace');EW.text(c,`${Math.ceil(value)}`,x+width,y,20,'#fff1c9','Georgia','right');c.fillStyle='#071f27';c.fillRect(x,y+10,width,11);c.fillStyle=value<25?'#f17659':color;c.fillRect(x,y+10,width*EW.clamp(value/100,0,1),11);};
 EW.drawHUD = function(c,app,t){
   const w=app.world,p=w.player,A=EW.Art,mouse=app.input.mouse;app.buttons=[];
   const button=(id,x,y,width,height)=>{app.buttons.push({id,x,y,w:width,h:height});return mouse.x>x&&mouse.x<x+width&&mouse.y>y&&mouse.y<y+height;};
@@ -18,9 +18,16 @@ EW.drawHUD = function(c,app,t){
   for(let k=0;k<3;k++){A.poly(c,[[47+k*31,185],[54+k*31,192],[47+k*31,199],[40+k*31,192]],k<w.beaconLevel?'#f0c47b':'#3f6259','#b4b185');}
   EW.text(c,`${w.beaconLevel} / 3`,225,197,14,'#d9d5b0','monospace','right');
   if(w.beaconLevel<3){EW.text(c,['Stone foundation','Salt-glass lens','Signal apparatus'][w.beaconLevel],39,222,13,'#bdcdb8');const cost=EW.beaconCosts[w.beaconLevel];EW.text(c,EW.costLabel(cost),39,245,11,EW.canAfford(w,cost)?'#d4e9a9':'#d4b68d','monospace');EW.text(c,'F near the tower to repair',39,280,11,'#90b3aa');}
-  else{EW.text(c,'Survive until dawn',39,226,16,'#ead5a0','Georgia');EW.text(c,`Night signal: ${Math.floor(w.beaconHold)} / 30s`,39,250,12,'#b9d5bd','monospace');EW.text(c,'A ship is listening.',39,280,12,'#a9c6b6');}
+  else{EW.text(c,'Survive until dawn',39,226,16,'#ead5a0','Georgia');EW.text(c,`SIGNAL ${Math.floor(w.beaconHold)} / 30s`,39,250,15,w.signalJammed?'#ffac89':'#d7f0c9','monospace');c.fillStyle='#254747';c.fillRect(39,260,198,7);c.fillStyle=w.signalJammed?'#ee9376':'#e4c681';c.fillRect(39,260,198*Math.min(1,w.beaconHold/30),7);EW.text(c,w.signalJammed?'JAMMED • drive moths away':w.beaconHold>=30?'Signal sent. Hold until dawn.':'Keep moths away from the lens.',39,285,11,w.signalJammed?'#ffb595':'#b9d5c4');}
   const tip=!w.objectives.gather?'Hold E near a resource to gather.':!w.objectives.fire?'Build a hearth before nightfall.':'Fire repels hounds. Moths eat light.';
   EW.text(c,tip,30,325,11,'#e4d8b3');
+  if(night>.4){
+    const hounds=w.enemies.filter(e=>e.type==='hound').length,moths=w.enemies.filter(e=>e.type==='moth').length,fire=EW.nearFire(w);
+    EW.panel(c,24,345,231,111,.9);EW.text(c,'THE NIGHT WATCH',39,369,13,'#f1d093','monospace');
+    EW.text(c,`${hounds} HOUNDS   ${moths} WICK MOTHS`,39,393,12,'#e9c9ad','monospace');
+    EW.text(c,fire?'Fire is holding the hounds back.':'Reach fire or dodge the charge.',39,418,11,fire?'#e4d498':'#ffb393');
+    EW.text(c,'Protect your lights from moths.',39,439,11,'#a8e4cf');
+  }
   // The workbench shows live resource tradeoffs without hiding the world.
   EW.panel(c,1016,116,240,474,.9);EW.text(c,'FIELD WORKBENCH',1031,143,13,'#d4bd89','monospace');EW.text(c,'Build where your lantern reaches',1031,163,10,'#9ab9ac');
   for(let k=0;k<6;k++){
@@ -39,7 +46,7 @@ EW.drawHUD = function(c,app,t){
   EW.text(c,'N',207,601,10,'#c5cdac','Georgia','center');
   EW.panel(c,24,704,1232,76,.94);
   EW.text(c,'KEEPER’S SATCHEL',40,729,10,'#a3bbac','monospace');EW.text(c,`${w.gathered} gathered · ${w.built} built`,40,751,12,'#e3d6ad');
-  for(let k=0;k<6;k++){const item=EW.items[k],x=277+k*113;c.fillStyle='#284847';c.fillRect(x,713,102,57);A.icon(c,item.id,x+24,738,.51);EW.text(c,String(w.inventory[item.id]).padStart(2,'0'),x+88,741,22,item.color,'Georgia','right');EW.text(c,item.name,x+51,761,8,'#c1c9ac','monospace','center');}
+  for(let k=0;k<6;k++){const item=EW.items[k],x=277+k*113;c.fillStyle=w.pickupFlash[item.id]>0?'#54775f':'#284847';c.fillRect(x,713,102,57);if(w.pickupFlash[item.id]>0){c.strokeStyle='#ffe0a1';c.strokeRect(x+.5,713.5,101,56);}A.icon(c,item.id,x+24,738,.51);EW.text(c,String(w.inventory[item.id]).padStart(2,'0'),x+88,741,25,item.color,'Georgia','right');EW.text(c,item.name,x+51,761,9,'#d9e1be','monospace','center');}
   EW.text(c,w.spear>1?'TEMPERED SPEAR':'KEEPER’S SPEAR',1004,730,11,'#d9cba0','monospace');EW.text(c,'Q  EAT',1004,752,12,'#b9cbb6','monospace');
   EW.text(c,'P  PAUSE',1216,732,11,'#c0c8a9','monospace','right');EW.text(c,app.audio.muted?'M  MUTED':'M  SOUND',1216,752,11,'#95b5a9','monospace','right');button('pause',1140,714,102,28);button('sound',1140,744,102,28);
   EW.text(c,'WASD move    E gather    LMB spear    SPACE dodge    F repair / fuel    H field guide',640,795,11,'#c5cfb8','monospace','center');
@@ -61,7 +68,7 @@ EW.drawOverlay = function(c,app,button){
   const w=app.world;c.fillStyle='#071c27bd';c.fillRect(0,0,1280,800);EW.panel(c,296,143,688,515,.98);
   if(w.ended){EW.text(c,w.ended==='won'?'THE COAST REMEMBERS':'THE LIGHT WENT OUT',640,224,32,'#efd49e','Georgia','center');EW.text(c,w.ended==='won'?'A ship finds its way through the fog. You are going home.':'The tide keeps what it takes. Another keeper will try.',640,276,17,'#b7cbbb','Georgia','center');EW.text(c,`${Math.floor(w.alive/60)}m ${Math.floor(w.alive%60)}s survived  ·  ${w.gathered} gathered  ·  ${w.built} built  ·  ${w.kills} creatures`,640,338,14,'#d5caa5','monospace','center');button('restart',452,424,376,54);c.fillStyle='#af9868';c.fillRect(452,424,376,54);EW.text(c,'KEEP ANOTHER WATCH',640,459,20,'#173c3c','Georgia','center');return;}
   EW.text(c,app.guide?'THE KEEPER’S FIELD GUIDE':'THE WATCH IS PAUSED',640,193,29,'#efd49e','Georgia','center');
-  const lines=[['WASD / ARROWS','Walk the coast. Aim your spear with the mouse.'],['E • HOLD','Gather nearby driftwood, shale, reeds, fruit or salt.'],['MOUSE / SPACE','Strike / dodge. Both spend stamina; dodging evades hits.'],['1–4 • CLICK','Choose a structure, then place within reach. RMB cancels.'],['5 / 6','Cook at a burning hearth / permanently temper your spear.'],['Q / F','Eat a meal or fruit / repair beacon or fuel a nearby fire.'],['SURVIVE','Fire repels hounds, but moths consume it. Snares stop both.'],['GO HOME','Repair all 3 stages. Signal for 30 night seconds; reach dawn.']];
+  const lines=[['WASD / ARROWS','Walk the coast. Aim your spear with the mouse.'],['E • HOLD','Gather nearby driftwood, shale, reeds, fruit or salt.'],['MOUSE / SPACE','Strike / dodge. Sidestep the orange charge warning.'],['1–4 • CLICK','Choose a structure, then place within reach. RMB cancels.'],['5 / 6','Cook at a burning hearth / permanently temper your spear.'],['Q / F','Eat / repair beacon or fuel fire (wood) and lantern (salt).'],['SURVIVE','Fire repels hounds. Moths drain lights and jam the beacon.'],['GO HOME','Repair 3 stages. Clear moths; signal for 30s; reach dawn.']];
   for(let k=0;k<lines.length;k++){EW.text(c,lines[k][0],324,239+k*40,12,'#d2bd8b','monospace');EW.text(c,lines[k][1],498,239+k*40,12,'#b5cbbb');}
   button('resume',438,570,404,48);c.fillStyle='#a48f64';c.fillRect(438,570,404,48);EW.text(c,'RETURN TO THE SHORE',640,601,18,'#183b3d','Georgia','center');
   EW.text(c,'P / ESC resume   ·   M toggle sound   ·   Auto-saves every 10 seconds',640,640,10,'#87aaa0','monospace','center');

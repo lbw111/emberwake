@@ -3,6 +3,8 @@ EW.canAfford = (w,cost) => Object.entries(cost).every(([id,n])=>w.inventory[id]>
 EW.pay = function(w,cost) { for(const [id,n] of Object.entries(cost)) w.inventory[id]-=n; };
 EW.costLabel = cost => Object.entries(cost).map(([id,n])=>`${n} ${id}`).join(' · ');
 EW.nearFire = w => w.structures.find(s=>s.type==='fire' && s.hp>0 && s.fuel>0 && EW.dist(w.player,s)<160);
+EW.isLit = s => s.hp>0 && (s.type==='fire'||s.type==='lantern') && s.fuel>0;
+EW.wardRadius = s => s.type==='fire'?155:115;
 EW.canPlace = function(w,type,x,y) {
   if(EW.dist(w.player,{x,y})>190 || !EW.onLand(x,y,60) || EW.dist({x,y},EW.C.beacon)<85 || EW.dist(w.player,{x,y})<36) return false;
   return !w.structures.some(s=>s.hp>0 && EW.dist(s,{x,y})<(type==='wall'?65:52));
@@ -23,7 +25,7 @@ EW.chooseRecipe = function(app,index) {
 EW.placeStructure = function(app,x,y) {
   const w=app.world,r=app.buildRecipe;
   if(!r || !EW.canPlace(w,r.id,x,y) || !EW.canAfford(w,r.cost)) return false;
-  EW.pay(w,r.cost);w.structures.push({type:r.id,x,y,hp:r.hp,maxHp:r.hp,fuel:r.id==='fire'?85:0,armed:true});
+  EW.pay(w,r.cost);w.structures.push({type:r.id,x,y,hp:r.hp,maxHp:r.hp,fuel:r.id==='fire'?85:r.id==='lantern'?120:0,armed:true,hitFlash:0});
   w.built++;if(r.id==='fire')w.objectives.fire=true;
   EW.burst(w,x,y,'#ffd397',20);app.audio.play('build');EW.floatText(w,x,y-30,r.name+' BUILT');app.buildRecipe=null;return true;
 };
@@ -36,17 +38,17 @@ EW.eat = function(app) {
 };
 EW.interactCamp = function(app) {
   const w=app.world;
-  if(EW.dist(w.player,EW.C.beacon)<125) {
-    if(w.beaconLevel===3) {EW.tell(w,'The signal is lit. Keep it safe until dawn.');return;}
+  if(EW.dist(w.player,EW.C.beacon)<125&&w.beaconLevel<3) {
     const cost=EW.beaconCosts[w.beaconLevel];
     if(!EW.canAfford(w,cost)){EW.tell(w,'Beacon repair: '+EW.costLabel(cost));return;}
     EW.pay(w,cost);w.beaconLevel++;app.audio.play('beacon');EW.burst(w,1290,1030,'#ffe2a1',45);
     EW.tell(w,w.beaconLevel===3?'THE LAST LIGHT IS LIT. Survive one night to call the ship.':`Beacon restored ${w.beaconLevel}/3. The coast remembers its light.`);return;
   }
-  const fire=w.structures.find(s=>s.type==='fire' && s.hp>0 && EW.dist(w.player,s)<90);
-  if(fire) {
-    if(w.inventory.wood<1){EW.tell(w,'One driftwood adds 35 seconds of fire.');return;}
-    w.inventory.wood--;fire.fuel=Math.min(180,fire.fuel+35);fire.hp=Math.min(fire.maxHp,fire.hp+20);app.audio.play('build');EW.floatText(w,fire.x,fire.y-40,'+35s FIRE');return;
+  const light=w.structures.filter(s=>(s.type==='fire'||s.type==='lantern')&&s.hp>0&&EW.dist(w.player,s)<90).sort((a,b)=>EW.dist(w.player,a)-EW.dist(w.player,b))[0];
+  if(light) {
+    const item=light.type==='fire'?'wood':'salt',seconds=light.type==='fire'?35:60;
+    if(w.inventory[item]<1){EW.tell(w,`Need 1 ${item}: +${seconds}s of light.`);return;}
+    w.inventory[item]--;light.fuel=Math.min(180,light.fuel+seconds);light.hp=Math.min(light.maxHp,light.hp+20);app.audio.play('build');EW.floatText(w,light.x,light.y-40,`+${seconds}s ${light.type==='fire'?'FIRE':'WARD'}`);return;
   }
-  EW.tell(w,'F: repair the beacon or feed a nearby hearth.');
+  EW.tell(w,EW.dist(w.player,EW.C.beacon)<125?'The signal is lit. Keep it safe until dawn.':'F: repair the beacon or feed a nearby hearth or salt lantern.');
 };
