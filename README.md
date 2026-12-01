@@ -22,8 +22,9 @@ The game has no external assets, dependencies or network requests. MIT licensed.
 
 [Play in your browser](https://lbw111.github.io/emberwake/game/).
 
-The Tidewatch revision adds rising water, breakwater shelter, an armoured tidal
-predator and a compact field interface. Hounds charge, moths drain light, and the
+The Last Watch revision redraws the keeper and every creature with curved, articulated
+illustrations: oilskin and brass, kelp gills, translucent wings and weathered armour.
+Rising water, breakwater shelter and an armoured tidal predator shape each night. Hounds charge, moths drain light, and the
 beacon needs a clear signal before rescue.
 
 Open `game/index.html` in desktop Chrome, or serve the directory:
@@ -46,7 +47,7 @@ Local progress saves every ten seconds; choose **Continue your watch** to return
 | 5 | Cook two sea fruits at a burning hearth |
 | 6 | Temper the spear permanently |
 | Q | Eat cooked food first, otherwise raw fruit |
-| F | Repair the nearby beacon; fuel a hearth with wood or a lantern with salt |
+| F | Tend the closest unfinished beacon, hearth or salt lantern |
 | B | Expand or close the workbench with recipes and costs |
 | P / H / M | Pause / field guide / sound |
 
@@ -74,14 +75,15 @@ Build output is byte-identical across repeated runs.
 `world.js` owns the coast and resource state; `survival.js` owns player needs and
 the day cycle; `crafting.js` owns costs and structures; `enemies.js` owns creatures
 and combat. `tide.js` owns flooding and shelter; `brineback.js` owns the tidal
-predator and its attack/recovery cycle. `art.js` contains original illustration primitives, `renderer.js`
+predator and its attack/recovery cycle. `art.js` contains world illustration primitives, `actors.js` draws the articulated
+keeper and creatures, `renderer.js`
 composes the world and lighting, and `hud.js` draws the field interface. Input,
 audio, saving and the application loop each have separate modules.
 
 See `docs/design.md` for design intent and `docs/validation.md` for observed tests.
 Coding-agent provenance is supplied with the competition entry.
 
-Focused rule checks run with `node tests/survival-scenarios.mjs` (fourteen scenarios).
+Focused rule checks run with `node tests/survival-scenarios.mjs` (eighteen scenarios).
 
 ---
 

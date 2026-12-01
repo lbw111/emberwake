@@ -9,7 +9,7 @@ EW.drawHUD = function(c,app,t){
   const panel=(x,y,width,height,alpha=.9)=>{EW.panel(c,x,y,width,height,alpha);region(x,y,width,height);};
   const button=(id,x,y,width,height)=>{app.buttons.push({id,x,y,w:width,h:height});return m.x>x&&m.x<x+width&&m.y>y&&m.y<y+height;};
   panel(18,16,1244,65,.93);
-  EW.text(c,'E M B E R W A K E',36,45,23,'#f2d59c','Georgia');EW.text(c,'THE LAST LIGHT  /  TIDEWATCH',38,65,9,'#9ebfb6','monospace');
+  EW.text(c,'E M B E R W A K E',36,45,23,'#f2d59c','Georgia');EW.text(c,'THE LAST LIGHT / LAST WATCH',38,65,9,'#9ebfb6','monospace');
   EW.drawMeter(c,352,40,'HEALTH',p.hp,'#d77e67',145);EW.drawMeter(c,526,40,'HUNGER',p.hunger,'#c8b36f',145);EW.drawMeter(c,700,40,'STAMINA',p.stamina,'#80bbae',120);
   const clock=w.time%240,next=clock<100?100:clock<125?125:clock<215?215:240,night=EW.nightAmount(w.time),level=EW.tideLevel(w.time);
   A.ellipse(c,868,48,15,15,night>.5?'#c5decc':'#edcc80');if(night>.5)A.ellipse(c,875,41,13,13,'#142e32');

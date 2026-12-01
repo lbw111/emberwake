@@ -66,3 +66,22 @@ Acceptance: playable gather → craft → defend → beacon rescue; meaningful r
 tradeoffs; Chrome keyboard and mouse test; real day/dusk/night screenshots; no runtime
 requests; deterministic Node 22 output and byte-identical official dossier. Platform
 acceptance is checked separately after each upload.
+
+Last Watch art revision: the keeper now has a fitted split oilskin coat, cloth hood,
+boots, a canvas pack, ivory scarf, copper lamp and an articulated spear arm. Shore
+crabs have jointed limbs and a curved copper carapace; brine hounds have a low
+ribcage, digitigrade legs, gill fins and a kelp tail. Wick moths have veined,
+translucent wings and a segmented abdomen. The Brineback has layered scutes,
+barnacles, kelp growth and asymmetric pincers; its shell physically opens during
+the existing recovery window. These are original code-authored Canvas curves and
+gradients, not generated images or downloaded models. No image-generation service
+was used. The five actors share the same feet-origin coordinate convention, ink
+palette and warm upper-left highlights. Animation articulates limbs, cloth, wings
+and pincers independently; aiming and hit geometry remain in simulation space.
+A bounded Path2D cache avoids unbounded growth from aim-dependent curves.
+
+The F prompt and action now select the same closest camp target. Fully fuelled,
+healthy lights do not waste resources. Invalid placement explains the rejected
+location without spending materials. Continue validates saved world structure.
+Labels prefer free space away from the keeper and each other; foreground trees
+fade when they cover the keeper or an imminent attacker.

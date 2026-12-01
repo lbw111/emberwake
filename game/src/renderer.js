@@ -40,7 +40,8 @@ EW.Renderer = class Renderer {
     return canvas;
   }
   draw(app,t){
-    const c=this.c,w=app.world,A=EW.Art,cam=app.camera,n=EW.nightAmount(w.time);this.tagPlayer=w.player;
+    const c=this.c,w=app.world,A=EW.Art,cam=app.camera,n=EW.nightAmount(w.time);this.tagPlayer=w.player;this.tagCamera=cam;this.tags=[];
+    this.tagActors=w.enemies.map(e=>({x:e.x-(e.type==='brineback'?104:46),y:e.y-(e.type==='brineback'?111:78),w:e.type==='brineback'?208:92,h:e.type==='brineback'?135:92}));
     c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,1280,800);c.save();
     const shake=app.shake;c.translate(-cam.x+(Math.random()-.5)*shake,-cam.y+(Math.random()-.5)*shake);
     c.drawImage(this.terrain,0,0);
@@ -63,7 +64,10 @@ EW.Renderer = class Renderer {
       if(e.windup>0&&e.type==='hound'){const a=e.strikeAngle,spread=.32,r=138;c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,r,a-spread,a+spread);c.closePath();c.fillStyle='#f66d4338';c.fill();c.strokeStyle='#ffc397';c.lineWidth=2;c.stroke();}
       if(e.feeding&&e.windup>0){c.setLineDash([5,5]);A.line(c,[[e.x,e.y-25],[e.targetX,e.targetY-25]],'#9df9d8',3);c.setLineDash([]);}
     }
-    const entities=w.resources.filter(r=>r.x>cam.x-120&&r.x<cam.x+1400&&r.y>cam.y-100&&r.y<cam.y+1000).map(r=>({y:r.y,draw:()=>A[r.type==='wood'?'tree':r.type==='stone'?'rock':r.type==='reed'?'reeds':r.type](c,r,t)}));
+    const entities=w.resources.filter(r=>r.x>cam.x-120&&r.x<cam.x+1400&&r.y>cam.y-100&&r.y<cam.y+1000).map(r=>({y:r.y,draw:()=>{
+      const obscures=r.type==='wood'&&r.remaining>0&&[w.player,...w.enemies.filter(e=>e.type==='brineback'||e.windup>0)].some(e=>Math.abs(e.x-r.x)<(e.type==='brineback'?82:38)&&e.y<r.y+8&&e.y>r.y-130);
+      c.save();if(obscures)c.globalAlpha=.38;A[r.type==='wood'?'tree':r.type==='stone'?'rock':r.type==='reed'?'reeds':r.type](c,r,t);c.restore();
+    }}));
     entities.push({y:EW.C.beacon.y,draw:()=>A.beacon(c,w,t)});
     for(const s of w.structures)if(s.hp>0)entities.push({y:s.y,draw:()=>A.structure(c,s,t)});
     for(const e of w.enemies)entities.push({y:e.y,draw:()=>A.enemy(c,e,t)});
@@ -80,7 +84,7 @@ EW.Renderer = class Renderer {
     for(const e of w.enemies){
       if(e.x<cam.x-60||e.x>cam.x+1340||e.y<cam.y||e.y>cam.y+850)continue;
       const label=e.type==='brineback'?(e.windup>0?'CRUSH INCOMING • DODGE OUT':e.recovery>0?'SHELL OPEN • STRIKE!':'THE BRINEBACK • ARMOURED'):e.stun>1?'SNARED':e.windup>0?(e.type==='hound'?'DODGE!':e.type==='moth'&&e.feeding?'DRAINING LIGHT':'STRIKE!'):e.repel>0?'HELD BACK BY LIGHT':e.type==='hound'?'BRINE HOUND':e.type==='moth'?'WICK MOTH':'SHORE CRAB';
-      const tag=this.tag(c,e.x,e.y-(e.type==='brineback'?137:84),label,e.type==='moth'?'#a2ffdd':'#ffc4a2');
+      const tag=this.tag(c,e.x,e.y-(e.type==='brineback'?137:e.type==='crab'?84:96),label,e.type==='moth'?'#a2ffdd':'#ffc4a2');
       const bar=e.type==='brineback'?125:52;c.fillStyle='#0b202b';c.fillRect(tag.x-bar/2,tag.y+13,bar,5);c.fillStyle=e.type==='moth'?'#8ff4d3':'#f19b75';c.fillRect(tag.x-bar/2,tag.y+13,bar*EW.clamp(e.hp/e.maxHp,0,1),5);
     }
     for(const s of w.structures)if(s.hp>0){
@@ -90,8 +94,7 @@ EW.Renderer = class Renderer {
     for(const text of w.texts){c.globalAlpha=Math.min(1,text.life);c.font='bold 14px Georgia';c.textAlign='center';c.fillStyle='#173b3d';c.fillText(text.text,text.x+1,text.y+1);c.fillStyle=text.color;c.fillText(text.text,text.x,text.y);}c.globalAlpha=1;
     if(app.buildRecipe){const p=app.worldPointer(),valid=EW.canPlace(w,app.buildRecipe.id,p.x,p.y);A.ellipse(c,p.x,p.y,44,22,valid?'#b9e3a633':'#eb846233',valid?'#d2e8a1':'#f19b7b');A.structure(c,{type:app.buildRecipe.id,x:p.x,y:p.y,fuel:90},t,true);if(app.buildRecipe.id==='wall'){c.fillStyle='#b7dba821';c.fillRect(p.x-125,p.y-190,250,200);c.strokeStyle='#d1dfaa';c.strokeRect(p.x-125,p.y-190,250,200);this.tag(c,p.x,p.y-200,'DRY SHELTER • NORTH OF WALL');}}
     const resource=EW.nearestResource(w);if(resource&&!app.buildRecipe){A.ellipse(c,resource.x,resource.y+2,30,12,null,'#ffe4ab');this.tag(c,resource.x,resource.y+28,'E  '+resource.type.toUpperCase()+'  '+resource.remaining);}
-    if(EW.dist(w.player,EW.C.beacon)<125)this.tag(c,1290,1140,w.beaconLevel<3?'F  REPAIR BEACON':'HOLD UNTIL DAWN');
-    for(const s of w.structures)if((s.type==='fire'||s.type==='lantern')&&s.hp>0&&EW.dist(w.player,s)<90)this.tag(c,s.x,s.y+52,s.type==='fire'?'F  +35s / 1 WOOD':'F  +60s / 1 SALT');
+    const camp=EW.campTarget(w);if(camp)this.tag(c,camp.x,camp.y+52,EW.campHint(w,camp));
     c.restore();
     if(app.hurtFlash>0){c.strokeStyle=`rgba(255,100,60,${app.hurtFlash*2})`;c.lineWidth=12;c.strokeRect(6,6,1268,788);}
     EW.drawHUD(c,app,t);
@@ -106,15 +109,25 @@ EW.Renderer = class Renderer {
     c.save();c.globalCompositeOperation='screen';
     const light=(x,y,r,alpha)=>A.glow(c,x-cam.x,y-cam.y,r,`rgba(246,176,75,${alpha})`);
     for(const s of w.structures)if(EW.isLit(s))light(s.x,s.y-20,125,n*.09+.025);
-    light(w.player.x-23,w.player.y-15,55,n*.08+.015);if(w.beaconLevel)light(1290,930,100,n*.10+.025);c.restore();
+    light(w.player.x-28*(Math.cos(w.player.angle)<0?-1:1),w.player.y-9,55,n*.08+.015);if(w.beaconLevel)light(1290,930,100,n*.10+.025);c.restore();
   }
   tag(c,x,y,text,color='#f1dfb4'){
-    c.font='bold 12px monospace';const width=c.measureText(text).width+18,p=this.tagPlayer,anchorX=x;
-    // Keep the keeper's silhouette visible even when tending several close lights.
-    if(p&&x+width/2>p.x-38&&x-width/2<p.x+38&&y+18>p.y-75&&y-14<p.y+15){
-      const side=x<p.x?-1:1;x=p.x+side*(44+width/2);
-      EW.Art.line(c,[[anchorX,y+10],[x-side*width/2,y+10]],'#a7b58a99',1);
+    c.font='bold 12px monospace';const width=c.measureText(text).width+18,p=this.tagPlayer,cam=this.tagCamera,anchor={x,y};
+    if(x+width/2<cam.x||x-width/2>cam.x+1280||y<cam.y-20||y>cam.y+800)return{x,y};
+    const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+    const player={x:p.x-39,y:p.y-92,w:78,h:109};
+    const candidates=[[0,0],[0,-30],[0,30],[-width*.6,0],[width*.6,0],[0,-60],[0,60],[-width,0],[width,0]];
+    let best=null,bestCost=Infinity;
+    for(const [dx,dy]of candidates){
+      const xx=EW.clamp(anchor.x+dx,cam.x+width/2+8,cam.x+1272-width/2),yy=EW.clamp(anchor.y+dy,cam.y+104,cam.y+635),rect={x:xx-width/2-3,y:yy-16,w:width+6,h:40};
+      const crowded=(this.tags||[]).filter(r=>overlaps(rect,r)).length,coverKeeper=overlaps(rect,player);
+      const behindObjective=xx-width/2<cam.x+255&&yy<cam.y+240;
+      const coverCreature=this.tagActors.some(r=>overlaps(rect,r));
+      const cost=crowded*800+(coverKeeper?2000:0)+(coverCreature?1100:0)+(behindObjective?800:0)+Math.hypot(xx-anchor.x,yy-anchor.y);
+      if(cost<bestCost){best={x:xx,y:yy,rect};bestCost=cost;}
     }
+    x=best.x;y=best.y;this.tags.push(best.rect);
+    if(Math.hypot(x-anchor.x,y-anchor.y)>14)EW.Art.line(c,[[anchor.x,anchor.y+9],[x,y+9]],'#a7b58a88',1);
     c.fillStyle='#102b34f2';c.fillRect(x-width/2,y-14,width,23);c.strokeStyle='#a7b58a88';c.strokeRect(x-width/2,y-14,width,23);c.textAlign='center';c.fillStyle=color;c.fillText(text,x,y+2);
     return{x,y};
   }

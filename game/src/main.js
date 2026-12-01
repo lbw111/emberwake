@@ -35,7 +35,7 @@ EW.Application = class Application {
     const dt=Math.min(.05,(now-this.last)/1000);this.last=now;this.elapsed+=dt;this.handleInterface();
     if(this.screen==='playing'&&!this.paused&&!this.guide&&!this.world.ended){const simDt=this.hitPause>0?dt*.15:dt;this.hitPause=Math.max(0,this.hitPause-dt);this.hurtFlash=Math.max(0,this.hurtFlash-dt);EW.updateSurvival(this,simDt);EW.updateEffects(this.world,dt);this.saveTimer-=dt;if(this.saveTimer<=0){EW.saveWorld(this.world);this.saveTimer=10;}}
     const p=this.world.player,m=this.input.mouse,lookX=EW.clamp((m.x-600)*.12,-55,55),lookY=EW.clamp((m.y-400)*.10,-35,35);
-    const boss=this.world.enemies.find(e=>e.type==='brineback'&&EW.dist(e,p)<600),dangerX=boss?EW.clamp((boss.x-p.x)*.25,-75,75):0,dangerY=boss?EW.clamp((boss.y-p.y)*.12,-35,35):0;
+    const boss=this.world.enemies.find(e=>e.type==='brineback'&&EW.dist(e,p)<600),dangerX=boss?EW.clamp((boss.x-p.x)*.25,-75,75):0,dangerY=boss?EW.clamp((boss.y-p.y)*.42,-60,110):0;
     const targetX=EW.clamp(p.x-600+lookX+dangerX,0,EW.C.worldW-1280),targetY=EW.clamp(p.y-475+lookY+dangerY,0,EW.C.worldH-800),smooth=1-Math.exp(-dt*5);
     this.camera.x+=(targetX-this.camera.x)*smooth;this.camera.y+=(targetY-this.camera.y)*smooth;this.shake=Math.max(0,this.shake-dt*28);
     this.renderer.draw(this,this.elapsed);this.input.endFrame();requestAnimationFrame(time=>this.frame(time));

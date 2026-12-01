@@ -113,4 +113,27 @@ scenario('Only one Brineback rises per night and its salt reward is paid once', 
   const boss=w.enemies[0];w.player.x=boss.x-100;w.player.y=boss.y;w.player.angle=0;boss.hp=5;
   const salt=w.inventory.salt;E.attack(app);assert.equal(w.inventory.salt,salt+6);w.player.attack=0;E.attack(app);assert.equal(w.inventory.salt,salt+6);
 });
+scenario('The nearer lantern can be fuelled beside an unfinished beacon', () => {
+  const w=E.createWorld();w.player.x=1290;w.player.y=1190;w.inventory.salt=1;
+  const lamp={type:'lantern',x:1340,y:1190,hp:60,maxHp:60,fuel:0};w.structures=[lamp];
+  E.interactCamp(appFor(w));assert.equal(lamp.fuel,60);assert.equal(w.inventory.salt,0);assert.equal(w.beaconLevel,0);
+});
+scenario('Tending a full healthy lamp does not waste salt', () => {
+  const w=E.createWorld();w.beaconLevel=3;w.player.x=1500;w.player.y=1200;w.inventory.salt=1;
+  const lamp={type:'lantern',x:1540,y:1200,hp:60,maxHp:60,fuel:180};w.structures=[lamp];
+  E.interactCamp(appFor(w));assert.equal(lamp.fuel,180);assert.equal(w.inventory.salt,1);
+});
+scenario('Invalid placement explains the problem and spends no materials', () => {
+  const w=E.createWorld();w.inventory.wood=10;w.inventory.stone=10;const app=appFor(w);
+  E.chooseRecipe(app,0);const before=JSON.stringify(w.inventory);assert.equal(E.placeStructure(app,w.player.x+500,w.player.y),false);
+  assert.equal(JSON.stringify(w.inventory),before);assert.match(w.messages[0].text,/closer|reach/i);
+  assert.equal(E.placeStructure(app,w.player.x,w.player.y),false);assert.match(w.messages[0].text,/step|standing/i);
+});
+scenario('An incomplete or corrupted saved watch never becomes a broken Continue option', () => {
+  const valid=E.createWorld();E.saveWorld(valid);assert(E.loadWorld());
+  for(const change of [w=>w.inventory=null,w=>w.player.x=null,w=>w.resources[0].remaining='broken',w=>w.time='bad',w=>w.enemies=null,w=>w.resources[0].type='meal',w=>w.player.angle=null]){
+    const w=E.createWorld();change(w);storage.set(E.C.saveKey,JSON.stringify({version:2,world:w}));assert(E.loadWorld()===null);
+  }
+  storage.set(E.C.saveKey,'{broken');assert(E.loadWorld()===null);
+});
 console.log(JSON.stringify({ passed: results.length, scenarios: results }, null, 2));
