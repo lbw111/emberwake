@@ -14,6 +14,8 @@ The game has no external assets, dependencies or network requests. MIT licensed.
 
 ## Play
 
+[Play in your browser](https://lbw111.github.io/emberwake/game/).
+
 Open `game/index.html` in desktop Chrome, or serve the directory:
 
 ```sh
