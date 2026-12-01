@@ -1,0 +1,72 @@
+'use strict';
+EW.Renderer = class Renderer {
+  constructor(canvas,world){this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:false});this.terrain=this.makeTerrain(world);}
+  makeTerrain(w){
+    const canvas=document.createElement('canvas');canvas.width=2600;canvas.height=2200;const c=canvas.getContext('2d'),A=EW.Art;
+    const sea=c.createLinearGradient(0,0,2600,2200);sea.addColorStop(0,'#2b6369');sea.addColorStop(.5,'#32686a');sea.addColorStop(1,'#1e4d5a');c.fillStyle=sea;c.fillRect(0,0,2600,2200);
+    const coastline=(scale)=>{c.beginPath();for(let k=0;k<=200;k++){const a=k/200*Math.PI*2,r=1+.055*Math.sin(a*7)+.035*Math.cos(a*11),x=1300+Math.cos(a)*1080*r*scale,y=1150+Math.sin(a)*880*r*scale;k?c.lineTo(x,y):c.moveTo(x,y);}c.closePath();};
+    for(const [scale,color,width] of [[1.07,'#72a09844',2],[1.038,'#91baab77',3],[1.015,'#b3c6ab99',7]]){coastline(scale);c.strokeStyle=color;c.lineWidth=width;c.stroke();}
+    coastline(1);c.fillStyle='#b9b492';c.fill();c.strokeStyle='#d1c7a2';c.lineWidth=4;c.stroke();
+    coastline(.94);const land=c.createRadialGradient(1270,1120,100,1300,1100,1250);land.addColorStop(0,'#7f9471');land.addColorStop(.6,'#708a70');land.addColorStop(1,'#8d9c79');c.fillStyle=land;c.fill();
+    c.save();coastline(.945);c.clip();
+    for(const d of w.decor){if(!EW.onLand(d.x,d.y,90))continue;
+      if(d.type<.2){A.ellipse(c,d.x,d.y,30+d.s*55,13+d.s*23,d.type<.1?'#99a17b22':'#3e6b5e22');}
+      else if(d.type<.8){for(let k=0;k<3;k++)A.line(c,[[d.x+k*4,d.y],[d.x+k*4-3,d.y-4-d.s*8]],d.s>.5?'#b5bb8966':'#446e5d55',1);}
+      else{A.ellipse(c,d.x,d.y,2+d.s*3,1+d.s*2,'#cad0a066');}
+    }
+    const paths=[[[1290,1090],[1150,1230],[950,1380],[690,1580],[500,1720]],[[1290,1090],[1460,1010],[1620,820],[1820,650]],[[1290,1090],[1130,920],[890,800],[730,550]]];
+    for(const p of paths){A.line(c,p,'#b2ad8380',55);A.line(c,p,'#c4bc9350',28);}
+    c.restore();
+    // Shallow tidal mirrors make the drowned shore visible even from the central refuge.
+    for(const pool of [{x:805,y:1260,rx:120,ry:55},{x:1590,y:1400,rx:110,ry:52},{x:1475,y:920,rx:75,ry:31}]){
+      A.ellipse(c,pool.x,pool.y,pool.rx+10,pool.ry+7,'#b5b38c66');
+      const water=c.createLinearGradient(0,pool.y-pool.ry,0,pool.y+pool.ry);water.addColorStop(0,'#3f7877');water.addColorStop(1,'#719e8c');A.ellipse(c,pool.x,pool.y,pool.rx,pool.ry,water,'#c1c4a477');
+      for(let k=0;k<7;k++){const xx=pool.x+Math.sin(k*5)*pool.rx*.65,yy=pool.y+(k-3)*pool.ry*.22;A.line(c,[[xx-12,yy],[xx+20,yy]],'#c8ddbc55',1);}
+      for(let k=0;k<5;k++)A.ellipse(c,pool.x-pool.rx*.6+k*9,pool.y+pool.ry*.5+Math.sin(k)*3,4,2,'#406d62');
+    }
+    for(let k=0;k<3;k++){A.ellipse(c,1290,1100,125+k*14,67+k*8,null,k===2?'#bac19a77':'#536f5f88');}
+    for(let k=0;k<18;k++){const a=k/18*Math.PI*2,x=1290+Math.cos(a)*143,y=1100+Math.sin(a)*78;c.save();c.translate(x,y);c.rotate(a*.3);A.poly(c,[[-9,-4],[8,-5],[10,4],[-8,5]],'#b3b494','#6b816d');c.restore();}
+    for(const d of w.decor)if(!EW.onLand(d.x,d.y,0)&&d.type>.5){A.line(c,[[d.x-15,d.y],[d.x+18+d.s*22,d.y]],'#b1c9b326',1);}
+    // Shipwreck and survey stones are original world landmarks, drawn into the terrain.
+    c.save();c.translate(580,1530);c.rotate(-.5);A.poly(c,[[-100,-20],[80,-20],[118,0],[80,25],[-90,25],[-115,0]],'#746f55','#c4b78b',3);for(let k=0;k<9;k++)A.line(c,[[-90+k*22,-19],[-90+k*22,24]],'#a79a70',3);A.line(c,[[-50,0],[55,0]],'#374e49',12);c.restore();
+    c.font='italic 21px Georgia';c.textAlign='center';c.fillStyle='#dfddbb55';c.fillText('W R E C K W A T E R',610,1635);c.fillText('T H E   S A L T   G A R D E N',1720,750);c.fillText('W H I S P E R   G R O V E',815,690);
+    return canvas;
+  }
+  draw(app,t){
+    const c=this.c,w=app.world,A=EW.Art,cam=app.camera,n=EW.nightAmount(w.time);
+    c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,1280,800);c.save();
+    const shake=app.shake;c.translate(-cam.x+(Math.random()-.5)*shake,-cam.y+(Math.random()-.5)*shake);
+    c.drawImage(this.terrain,0,0);
+    // A visible safe circle belongs to each built light, so its tactical range is readable.
+    for(const s of w.structures)if(s.hp>0&&(s.type==='lantern'||s.type==='fire'&&s.fuel>0)){
+      A.ellipse(c,s.x,s.y,143,105,'#e3c7770c','#e8ca8440');c.setLineDash([4,10]);A.ellipse(c,s.x,s.y,148,109,null,'#ead29b35');c.setLineDash([]);
+    }
+    const entities=w.resources.filter(r=>r.x>cam.x-120&&r.x<cam.x+1400&&r.y>cam.y-100&&r.y<cam.y+1000).map(r=>({y:r.y,draw:()=>A[r.type==='wood'?'tree':r.type==='stone'?'rock':r.type==='reed'?'reeds':r.type](c,r,t)}));
+    entities.push({y:EW.C.beacon.y,draw:()=>A.beacon(c,w,t)});
+    for(const s of w.structures)if(s.hp>0)entities.push({y:s.y,draw:()=>A.structure(c,s,t)});
+    for(const e of w.enemies)entities.push({y:e.y,draw:()=>A.enemy(c,e,t)});
+    entities.push({y:w.player.y,draw:()=>A.keeper(c,w.player,t)});entities.sort((a,b)=>a.y-b.y).forEach(e=>e.draw());
+    for(const p of w.particles){c.globalAlpha=EW.clamp(p.life/p.max,0,1);A.ellipse(c,p.x,p.y,p.size,p.size,p.color);}c.globalAlpha=1;
+    c.restore();
+    // Night remains legible; local amber light cuts through the cold overlay.
+    c.fillStyle=`rgba(8,24,51,${n*.48})`;c.fillRect(0,0,1280,800);
+    c.save();c.globalCompositeOperation='screen';
+    const light=(x,y,r,alpha)=>A.glow(c,x-cam.x,y-cam.y,r,`rgba(246,176,75,${alpha})`);
+    for(const s of w.structures)if(s.hp>0&&(s.type==='lantern'||s.type==='fire'&&s.fuel>0))light(s.x,s.y-20,190,n*.27+.09);
+    light(w.player.x-23,w.player.y-15,80,n*.16+.03);if(w.beaconLevel)light(1290,930,180,n*.23+.08);c.restore();
+    // Wind-driven fog, translucent rain and fireflies share the world, not a separate illustration.
+    for(let k=0;k<6;k++){const yy=(k*157+t*7)%1000-100,xx=Math.sin(k*4+t*.045)*230;const fog=c.createRadialGradient(560+xx,yy,0,560+xx,yy,600);fog.addColorStop(0,`rgba(151,188,179,${.008+n*.012})`);fog.addColorStop(1,'rgba(151,188,179,0)');c.save();c.translate(0,yy);c.scale(1,.16);c.translate(0,-yy);c.fillStyle=fog;c.fillRect(-100,yy-600,1500,1200);c.restore();}
+    if(n>.3)for(let k=0;k<58;k++){const x=(k*137+t*36)%1400-80,y=(k*211+t*320)%900-40;A.line(c,[[x,y],[x-5,y+13]],'#b2d9cb15',1);}
+    for(let k=0;k<17;k++){const x=(k*163+Math.sin(t*.5+k)*16-cam.x*.12)%1280,y=(k*137+Math.cos(t*.6+k)*19-cam.y*.12)%800;A.ellipse(c,x,y,1.4,1.4,`rgba(226,235,162,${(.4+Math.sin(t+k)*.3)*(n+.2)})`);}
+    const vignette=c.createRadialGradient(640,390,220,640,400,780);vignette.addColorStop(0,'#061d2400');vignette.addColorStop(1,'#06192480');c.fillStyle=vignette;c.fillRect(0,0,1280,800);
+    c.save();c.translate(-cam.x,-cam.y);
+    for(const text of w.texts){c.globalAlpha=Math.min(1,text.life);c.font='bold 14px Georgia';c.textAlign='center';c.fillStyle='#173b3d';c.fillText(text.text,text.x+1,text.y+1);c.fillStyle=text.color;c.fillText(text.text,text.x,text.y);}c.globalAlpha=1;
+    if(app.buildRecipe){const p=app.worldPointer(),valid=EW.canPlace(w,app.buildRecipe.id,p.x,p.y);A.ellipse(c,p.x,p.y,44,22,valid?'#b9e3a633':'#eb846233',valid?'#d2e8a1':'#f19b7b');A.structure(c,{type:app.buildRecipe.id,x:p.x,y:p.y,fuel:90},t,true);}
+    const resource=EW.nearestResource(w);if(resource&&!app.buildRecipe){A.ellipse(c,resource.x,resource.y+2,30,12,null,'#ffe4ab');this.tag(c,resource.x,resource.y+28,'E  '+resource.type.toUpperCase()+'  '+resource.remaining);}
+    if(EW.dist(w.player,EW.C.beacon)<125)this.tag(c,1290,1140,w.beaconLevel<3?'F  REPAIR BEACON':'HOLD UNTIL DAWN');
+    for(const s of w.structures)if(s.type==='fire'&&s.hp>0&&EW.dist(w.player,s)<90)this.tag(c,s.x,s.y+29,'F  FEED FIRE • '+Math.ceil(s.fuel)+'s');
+    c.restore();
+    EW.drawHUD(c,app,t);
+  }
+  tag(c,x,y,text){c.font='bold 11px monospace';const width=c.measureText(text).width+18;c.fillStyle='#173638e8';c.fillRect(x-width/2,y-12,width,21);c.strokeStyle='#a7b58a88';c.strokeRect(x-width/2,y-12,width,21);c.textAlign='center';c.fillStyle='#f1dfb4';c.fillText(text,x,y+2);}
+};

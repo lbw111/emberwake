@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10262b">
+  <meta name="description" content="Keep the last light alive. An original offline survival game on a drowned coast.">
+  <title>EMBERWAKE · The Last Light</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23eab56a' d='M32 2 50 28 43 58H21L14 28Z'/%3E%3Cpath fill='%2310262b' d='M28 22h8v26h-8z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage" aria-label="Emberwake survival game">
+    <canvas id="game" width="1280" height="800" tabindex="0" aria-label="Game world. WASD to move, E gather, mouse aim and attack, Space dodge. Press H for the field guide."></canvas>
+    <div id="announcer" role="status" aria-live="polite"></div>
+  </main>
+  <script src="src/config.js"></script>
+  <script src="src/input.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/world.js"></script>
+  <script src="src/crafting.js"></script>
+  <script src="src/enemies.js"></script>
+  <script src="src/survival.js"></script>
+  <script src="src/art.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/hud.js"></script>
+  <script src="src/save.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
