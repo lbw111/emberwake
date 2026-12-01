@@ -15,8 +15,8 @@ EW.items = [
 ];
 EW.recipes = [
   { id: 'fire', name: 'HEARTH', desc: 'Warmth • cook • repel hounds', cost: { wood: 4, stone: 2 }, key: '1', hp: 90 },
-  { id: 'wall', name: 'BREAKWATER', desc: 'Blocks creatures; shelters you', cost: { wood: 3, stone: 1 }, key: '2', hp: 150 },
-  { id: 'trap', name: 'REED SNARE', desc: 'Pins and wounds one creature', cost: { reed: 3, stone: 1 }, key: '3', hp: 40 },
+  { id: 'wall', name: 'BREAKWATER', desc: 'Keeps ground north of it dry', cost: { wood: 3, stone: 1 }, key: '2', hp: 150 },
+  { id: 'trap', name: 'REED SNARE', desc: 'Pins and wounds a small creature', cost: { reed: 3, stone: 1 }, key: '3', hp: 40 },
   { id: 'lantern', name: 'SALT LANTERN', desc: '120s ward • feed with glow salt', cost: { wood: 2, reed: 2, salt: 1 }, key: '4', hp: 60 },
   { id: 'meal', name: 'COOK SEA FRUIT', desc: '+42 hunger • +16 health', cost: { fruit: 2, wood: 1 }, key: '5' },
   { id: 'spear', name: 'TEMPER SPEAR', desc: 'Permanently doubles damage', cost: { wood: 3, stone: 4, salt: 2 }, key: '6' }

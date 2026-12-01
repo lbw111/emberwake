@@ -10,6 +10,11 @@ Fire repels brine hounds but attracts lantern-eating moths. Salt lanterns need g
 salt to stay lit. Every piece of wood is a choice between warmth, defenses and the
 way home.
 
+At high tide the sea floods the low coast. Put a breakwater south of your hearth
+to keep a dry refuge, or spend salt on lamps that keep burning in the water. The
+Brineback emerges with the tide: lure its crushing attack, dodge the marked circle,
+then strike while its armoured shell is open.
+
 An original desktop survival game with Canvas illustrations and synthesized audio.
 The game has no external assets, dependencies or network requests. MIT licensed.
 
@@ -17,8 +22,9 @@ The game has no external assets, dependencies or network requests. MIT licensed.
 
 [Play in your browser](https://lbw111.github.io/emberwake/game/).
 
-The polished revision adds directional hound charges, moths that drain lamps and
-jam the beacon, fuelled salt wards, clearer night lighting and stronger hit feedback.
+The Tidewatch revision adds rising water, breakwater shelter, an armoured tidal
+predator and a compact field interface. Hounds charge, moths drain light, and the
+beacon needs a clear signal before rescue.
 
 Open `game/index.html` in desktop Chrome, or serve the directory:
 
@@ -41,6 +47,7 @@ Local progress saves every ten seconds; choose **Continue your watch** to return
 | 6 | Temper the spear permanently |
 | Q | Eat cooked food first, otherwise raw fruit |
 | F | Repair the nearby beacon; fuel a hearth with wood or a lantern with salt |
+| B | Expand or close the workbench with recipes and costs |
 | P / H / M | Pause / field guide / sound |
 
 Repair all three beacon stages, hold its signal for at least 30 seconds of night,
@@ -66,14 +73,15 @@ Build output is byte-identical across repeated runs.
 
 `world.js` owns the coast and resource state; `survival.js` owns player needs and
 the day cycle; `crafting.js` owns costs and structures; `enemies.js` owns creatures
-and combat. `art.js` contains original illustration primitives, `renderer.js`
+and combat. `tide.js` owns flooding and shelter; `brineback.js` owns the tidal
+predator and its attack/recovery cycle. `art.js` contains original illustration primitives, `renderer.js`
 composes the world and lighting, and `hud.js` draws the field interface. Input,
 audio, saving and the application loop each have separate modules.
 
 See `docs/design.md` for design intent and `docs/validation.md` for observed tests.
 Coding-agent provenance is supplied with the competition entry.
 
-Focused rule checks run with `node tests/survival-scenarios.mjs` (nine scenarios).
+Focused rule checks run with `node tests/survival-scenarios.mjs` (fourteen scenarios).
 
 ---
 

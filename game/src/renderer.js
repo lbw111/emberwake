@@ -14,6 +14,12 @@ EW.Renderer = class Renderer {
       else if(d.type<.8){for(let k=0;k<3;k++)A.line(c,[[d.x+k*4,d.y],[d.x+k*4-3,d.y-4-d.s*8]],d.s>.5?'#b5bb8966':'#446e5d55',1);}
       else{A.ellipse(c,d.x,d.y,2+d.s*3,1+d.s*2,'#cad0a066');}
     }
+    const texture=EW.random(8915);
+    for(let k=0;k<11000;k++){
+      const x=200+texture()*2200,y=220+texture()*1870;
+      if(!EW.onLand(x,y,95))continue;
+      const shade=texture();c.strokeStyle=shade>.6?'#d3d2a51b':'#274d4220';c.lineWidth=.6+texture();c.beginPath();c.moveTo(x,y);c.lineTo(x+3+texture()*6,y+texture()*2);c.stroke();
+    }
     const paths=[[[1290,1090],[1150,1230],[950,1380],[690,1580],[500,1720]],[[1290,1090],[1460,1010],[1620,820],[1820,650]],[[1290,1090],[1130,920],[890,800],[730,550]]];
     for(const p of paths){A.line(c,p,'#b2ad8380',55);A.line(c,p,'#c4bc9350',28);}
     c.restore();
@@ -26,6 +32,7 @@ EW.Renderer = class Renderer {
     }
     for(let k=0;k<3;k++){A.ellipse(c,1290,1100,125+k*14,67+k*8,null,k===2?'#bac19a77':'#536f5f88');}
     for(let k=0;k<18;k++){const a=k/18*Math.PI*2,x=1290+Math.cos(a)*143,y=1100+Math.sin(a)*78;c.save();c.translate(x,y);c.rotate(a*.3);A.poly(c,[[-9,-4],[8,-5],[10,4],[-8,5]],'#b3b494','#6b816d');c.restore();}
+    for(let k=0;k<33;k++){const a=k*2.399,x=1290+Math.cos(a)*(154+(k%3)*8),y=1100+Math.sin(a)*(88+(k%3)*5);A.poly(c,[[x-6,y],[x-4,y-4],[x+4,y-5],[x+7,y],[x+2,y+3]],'#8c9e88','#526e61',.8);}
     for(const d of w.decor)if(!EW.onLand(d.x,d.y,0)&&d.type>.5){A.line(c,[[d.x-15,d.y],[d.x+18+d.s*22,d.y]],'#b1c9b326',1);}
     // Shipwreck and survey stones are original world landmarks, drawn into the terrain.
     c.save();c.translate(580,1530);c.rotate(-.5);A.poly(c,[[-100,-20],[80,-20],[118,0],[80,25],[-90,25],[-115,0]],'#746f55','#c4b78b',3);for(let k=0;k<9;k++)A.line(c,[[-90+k*22,-19],[-90+k*22,24]],'#a79a70',3);A.line(c,[[-50,0],[55,0]],'#374e49',12);c.restore();
@@ -37,11 +44,22 @@ EW.Renderer = class Renderer {
     c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,1280,800);c.save();
     const shake=app.shake;c.translate(-cam.x+(Math.random()-.5)*shake,-cam.y+(Math.random()-.5)*shake);
     c.drawImage(this.terrain,0,0);
+    EW.drawTide(c,w,cam,t);
+    // Restore the exact dry terrain under each shelter; overlapping walls form a union.
+    if(EW.tideLevel(w.time)>.02)for(const wall of w.structures)if(wall.type==='wall'&&wall.hp>0){
+      c.save();c.beginPath();c.rect(wall.x-125,wall.y-190,250,200);c.clip();c.drawImage(this.terrain,0,0);c.restore();
+      if(wall.y>EW.tideEdge(wall.x,w.time)){c.setLineDash([7,8]);A.line(c,[[wall.x-125,wall.y],[wall.x-125,wall.y-190],[wall.x+125,wall.y-190],[wall.x+125,wall.y]],'#dfd7a670',1);c.setLineDash([]);}
+    }
+    if(w.player.wading){const r=18+(t*20)%16;A.ellipse(c,w.player.x,w.player.y+7,r,r*.35,null,'#b5e7d999');}
     // A visible safe circle belongs to each built light, so its tactical range is readable.
     for(const s of w.structures)if(EW.isLit(s)){
       const radius=EW.wardRadius(s);A.ellipse(c,s.x,s.y,radius,radius*.72,s.type==='fire'?'#ffba4212':'#64f1d512',s.type==='fire'?'#efc58480':'#8ce3ce80');c.setLineDash([5,10]);A.ellipse(c,s.x,s.y,radius+5,radius*.72+4,null,'#ead29b45');c.setLineDash([]);
     }
     for(const e of w.enemies){
+      if(e.type==='brineback'){
+        if(e.windup>0){const charge=1-e.windup/1.4;A.ellipse(c,e.x,e.y,150,150,'#fa7c4530','#ffc793');c.setLineDash([10,8]);A.ellipse(c,e.x,e.y,150,150,null,'#ffd0a2');c.setLineDash([]);c.beginPath();c.arc(e.x,e.y,150,-Math.PI/2,-Math.PI/2+Math.PI*2*charge);c.strokeStyle='#ffb774';c.lineWidth=5;c.stroke();}
+        if(e.impact>0){const r=150*(1-e.impact/.7);A.ellipse(c,e.x,e.y,r,r*.8,null,'#d0ede0');A.ellipse(c,e.x,e.y,r+20,r*.8+12,null,'#a7d8d7');}
+      }
       if(e.windup>0&&e.type==='hound'){const a=e.strikeAngle,spread=.32,r=138;c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,r,a-spread,a+spread);c.closePath();c.fillStyle='#f66d4338';c.fill();c.strokeStyle='#ffc397';c.lineWidth=2;c.stroke();}
       if(e.feeding&&e.windup>0){c.setLineDash([5,5]);A.line(c,[[e.x,e.y-25],[e.targetX,e.targetY-25]],'#9df9d8',3);c.setLineDash([]);}
     }
@@ -61,16 +79,16 @@ EW.Renderer = class Renderer {
     c.save();c.translate(-cam.x,-cam.y);
     for(const e of w.enemies){
       if(e.x<cam.x-60||e.x>cam.x+1340||e.y<cam.y||e.y>cam.y+850)continue;
-      const label=e.stun>1?'SNARED':e.windup>0?(e.type==='hound'?'DODGE!':e.type==='moth'&&e.feeding?'DRAINING LIGHT':'STRIKE!'):e.repel>0?'HELD BACK BY LIGHT':e.type==='hound'?'BRINE HOUND':e.type==='moth'?'WICK MOTH':'SHORE CRAB';
-      const tag=this.tag(c,e.x,e.y-84,label,e.type==='moth'?'#a2ffdd':'#ffc4a2');
-      c.fillStyle='#0b202b';c.fillRect(tag.x-26,tag.y+13,52,5);c.fillStyle=e.type==='moth'?'#8ff4d3':'#f19b75';c.fillRect(tag.x-26,tag.y+13,52*EW.clamp(e.hp/e.maxHp,0,1),5);
+      const label=e.type==='brineback'?(e.windup>0?'CRUSH INCOMING • DODGE OUT':e.recovery>0?'SHELL OPEN • STRIKE!':'THE BRINEBACK • ARMOURED'):e.stun>1?'SNARED':e.windup>0?(e.type==='hound'?'DODGE!':e.type==='moth'&&e.feeding?'DRAINING LIGHT':'STRIKE!'):e.repel>0?'HELD BACK BY LIGHT':e.type==='hound'?'BRINE HOUND':e.type==='moth'?'WICK MOTH':'SHORE CRAB';
+      const tag=this.tag(c,e.x,e.y-(e.type==='brineback'?137:84),label,e.type==='moth'?'#a2ffdd':'#ffc4a2');
+      const bar=e.type==='brineback'?125:52;c.fillStyle='#0b202b';c.fillRect(tag.x-bar/2,tag.y+13,bar,5);c.fillStyle=e.type==='moth'?'#8ff4d3':'#f19b75';c.fillRect(tag.x-bar/2,tag.y+13,bar*EW.clamp(e.hp/e.maxHp,0,1),5);
     }
     for(const s of w.structures)if(s.hp>0){
-      if(s.type==='fire'||s.type==='lantern'){this.tag(c,s.x,s.y+31,`${s.type==='fire'?'HEARTH':'SALT WARD'}  ${Math.ceil(s.fuel)}s`,s.fuel<20?'#ff9c79':'#f6df9d');}
+      if(s.type==='fire'||s.type==='lantern'){this.tag(c,s.x,s.y+31,`${s.soaked?'FLOODED HEARTH':s.type==='fire'?'HEARTH':'SALT WARD'}  ${Math.ceil(s.fuel)}s`,s.fuel<20?'#ff9c79':'#f6df9d');}
       if(s.hp<s.maxHp){c.fillStyle='#152f36';c.fillRect(s.x-28,s.y+12,56,5);c.fillStyle=s.hitFlash>0?'#ffdfad':'#f19b75';c.fillRect(s.x-28,s.y+12,56*Math.max(0,s.hp/s.maxHp),5);}
     }
     for(const text of w.texts){c.globalAlpha=Math.min(1,text.life);c.font='bold 14px Georgia';c.textAlign='center';c.fillStyle='#173b3d';c.fillText(text.text,text.x+1,text.y+1);c.fillStyle=text.color;c.fillText(text.text,text.x,text.y);}c.globalAlpha=1;
-    if(app.buildRecipe){const p=app.worldPointer(),valid=EW.canPlace(w,app.buildRecipe.id,p.x,p.y);A.ellipse(c,p.x,p.y,44,22,valid?'#b9e3a633':'#eb846233',valid?'#d2e8a1':'#f19b7b');A.structure(c,{type:app.buildRecipe.id,x:p.x,y:p.y,fuel:90},t,true);}
+    if(app.buildRecipe){const p=app.worldPointer(),valid=EW.canPlace(w,app.buildRecipe.id,p.x,p.y);A.ellipse(c,p.x,p.y,44,22,valid?'#b9e3a633':'#eb846233',valid?'#d2e8a1':'#f19b7b');A.structure(c,{type:app.buildRecipe.id,x:p.x,y:p.y,fuel:90},t,true);if(app.buildRecipe.id==='wall'){c.fillStyle='#b7dba821';c.fillRect(p.x-125,p.y-190,250,200);c.strokeStyle='#d1dfaa';c.strokeRect(p.x-125,p.y-190,250,200);this.tag(c,p.x,p.y-200,'DRY SHELTER • NORTH OF WALL');}}
     const resource=EW.nearestResource(w);if(resource&&!app.buildRecipe){A.ellipse(c,resource.x,resource.y+2,30,12,null,'#ffe4ab');this.tag(c,resource.x,resource.y+28,'E  '+resource.type.toUpperCase()+'  '+resource.remaining);}
     if(EW.dist(w.player,EW.C.beacon)<125)this.tag(c,1290,1140,w.beaconLevel<3?'F  REPAIR BEACON':'HOLD UNTIL DAWN');
     for(const s of w.structures)if((s.type==='fire'||s.type==='lantern')&&s.hp>0&&EW.dist(w.player,s)<90)this.tag(c,s.x,s.y+52,s.type==='fire'?'F  +35s / 1 WOOD':'F  +60s / 1 SALT');

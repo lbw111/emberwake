@@ -9,7 +9,7 @@ const context = vm.createContext({ Math, console, window: {}, document: { getEle
 context.window = context;
 vm.runInContext(readFileSync(new URL('../game/src/config.js', import.meta.url), 'utf8'), context);
 context.EW = context.window.EW;
-for (const name of ['world', 'crafting', 'enemies', 'survival', 'save']) {
+for (const name of ['world', 'crafting', 'tide', 'brineback', 'enemies', 'survival', 'save']) {
   vm.runInContext(readFileSync(new URL(`../game/src/${name}.js`, import.meta.url), 'utf8'), context);
 }
 const E = context.EW;
@@ -77,5 +77,40 @@ scenario('Night travel spends food, starvation hurts, and food restores hunger',
   const before = w.player.hunger; step(app, 10, E.updateSurvival); assert(before - w.player.hunger > 3);
   w.player.hunger = 0; step(app, 1, E.updateSurvival); assert(w.player.hp < 99);
   w.inventory.meal = 1; E.eat(app); assert.equal(w.player.hunger, 42); assert.equal(w.inventory.meal, 0);
+});
+scenario('High tide drowns an exposed hearth while a breakwater protects a working camp', () => {
+  const w=E.createWorld(); w.time=180; w.phase='NIGHT'; w.bossDay=w.day;
+  const fire={type:'fire',x:1135,y:1195,hp:90,maxHp:90,fuel:80};
+  const lamp={type:'lantern',x:1450,y:1300,hp:60,maxHp:60,fuel:80};w.structures=[fire,lamp];const app=appFor(w);
+  E.updateTide(app,.1);assert.equal(fire.soaked,true);assert.equal(E.isLit(fire),false);assert.equal(fire.fuel,60);assert.equal(E.isLit(lamp),true);
+  w.structures.push({type:'wall',x:1200,y:1300,hp:150,maxHp:150});E.updateTide(app,.1);
+  assert.equal(fire.soaked,false);assert.equal(E.isLit(fire),true);assert.equal(E.inTide(w,1135,1195),false);
+  w.structures[2].hp=0;E.updateTide(app,.1);assert.equal(E.isLit(fire),false);
+  w.time=230;E.updateTide(app,.1);assert.equal(E.isLit(fire),true);assert.equal(E.inTide(w,1450,1300),false);
+});
+scenario('High ground stays dry and flooded movement is measurably slower', () => {
+  const travel = time => {const w=E.createWorld();w.time=time;w.phase=E.phaseAt(time);w.bossDay=w.day;w.enemies=[];w.spawnTimer=999;w.player.x=1450;w.player.y=1400;const app=appFor(w);app.input.has=(...keys)=>keys.includes('d');step(app,.5,E.updateSurvival);return w.player.x-1450;};
+  const wet=travel(180),dry=travel(30);assert(wet<dry*.75&&wet>dry*.65);
+  const w=E.createWorld();w.time=180;assert.equal(E.inTide(w,1290,1100),false);
+});
+scenario('Brineback commits its crushing circle, allowing a retreat before impact', () => {
+  const w=E.createWorld();w.spawnTimer=999;w.player.x=1430;w.player.y=1400;
+  const boss={...enemy('brineback',1300,1400),hp:224,maxHp:224};w.enemies=[boss];const app=appFor(w);
+  step(app,.03);assert(boss.windup>1.3);assert.equal(w.player.hp,100);
+  w.player.x=1500;step(app,1.5);assert.equal(w.player.hp,100);assert(boss.cooldown>4);
+  boss.cooldown=0;w.player.x=boss.x+130;step(app,1.6);assert.equal(w.player.hp,82);
+});
+scenario('Brineback armour rewards a successful dodge with an open-shell punish window', () => {
+  const w=E.createWorld();w.player.x=1430;w.player.y=1400;w.spawnTimer=999;
+  const boss={...enemy('brineback',1300,1400),hp:224,maxHp:224};w.enemies=[boss];const app=appFor(w);
+  E.damageEnemy(app,boss,32,0);assert.equal(boss.hp,212);
+  step(app,.15);assert(boss.windup>0);w.player.x=1505;step(app,1.5);assert(boss.recovery>2);
+  E.damageEnemy(app,boss,32,0);assert.equal(boss.hp,180);assert.equal(w.player.hp,100);
+});
+scenario('Only one Brineback rises per night and its salt reward is paid once', () => {
+  const w=E.createWorld();w.time=165;w.phase='NIGHT';w.enemies=[];const app=appFor(w);
+  for(let k=0;k<5;k++)E.updateTide(app,.1);assert.equal(w.enemies.filter(e=>e.type==='brineback').length,1);
+  const boss=w.enemies[0];w.player.x=boss.x-100;w.player.y=boss.y;w.player.angle=0;boss.hp=5;
+  const salt=w.inventory.salt;E.attack(app);assert.equal(w.inventory.salt,salt+6);w.player.attack=0;E.attack(app);assert.equal(w.inventory.salt,salt+6);
 });
 console.log(JSON.stringify({ passed: results.length, scenarios: results }, null, 2));

@@ -1,89 +1,80 @@
-# Validation — polished revision, 2026-12-01
+# Validation — Tidewatch revision, 2026-12-01
 
-This document describes the polished revision prepared for the second submission.
-The user authorized submitting it after local validation. These tests describe the
-artifact itself; platform acceptance is checked separately after upload. The earlier
-accepted entry was commit
-`d9f0c0bfeeaa23e00023eae4c9d5a4e9d1b5acef`.
+This document records the third submission candidate. Platform acceptance and blind
+round ranking are checked separately after upload; no rank is promised.
 
 ## Actual Chrome playthrough
 
 Desktop Google Chrome on macOS was driven with Playwright keyboard and mouse input.
-A fresh watch completed gathering, cooking, construction, all three beacon repairs,
-night defense and rescue at 215.002 seconds of simulation, with 100 health,
-14 defeated creatures and four structures built. A second run continued the game's
-own saved dusk progress, reached rescue at 215.011 seconds, and provided additional
-night-combat screenshots. Both reported no JavaScript errors.
+The final fresh watch completed gathering, cooking, four structures, all three
+beacon repairs, the Brineback encounter and rescue at 215.003 seconds, with 100 health
+and 17 creatures defeated. A continuation of that watch's genuine dusk save reached
+rescue at 215.007 seconds, also with 100 health and 17 defeated creatures. Both runs
+reported zero JavaScript errors. Earlier exploratory runs informed the camera and
+fuel preparation adjustments; they are not substituted for this revision's tests.
 
-The driver read world positions to navigate but did not inject resources, health,
-enemies, structures, clock values or victory. Continued play loaded the game's own
-localStorage save through its normal Continue button. Captures are individual,
-uncomposited browser frames, not illustrations or reconstructed scenes.
+The driver read world positions to navigate. It never injected resources, health,
+enemies, structures, clock values or victory. Continuation uses localStorage written
+by the game's normal autosave and its normal Continue button. Captures are single,
+uncomposited browser frames. The cover was selected from the continued run at
+163.414 seconds, during a real Brineback attack warning.
 
-A separate Chrome context disabled networking and opened `game/index.html` through
-`file://`. Movement, pausing, guide freeze, sound toggle, dodge stamina and inventory
-preservation on unaffordable crafting passed. There were zero HTTP requests and
-zero JavaScript errors. The local HTTP preview also returned HTTP 200.
+A separate offline Chrome context opened game/index.html through file://, with
+networking disabled. Movement, pause, guide freeze, workbench toggle, sound toggle,
+dodge stamina and inventory preservation on unaffordable crafting passed. There
+were zero HTTP requests and zero JavaScript errors.
 
-## Rule and compatibility checks
+## Rule checks
 
-`node tests/survival-scenarios.mjs` passes nine isolated scenarios:
+`node tests/survival-scenarios.mjs` passes fourteen scenarios covering hound charge
+telegraph and commitment, moth fuel drain and beacon jamming, rescue, fire wards,
+one-use snares, old-save compatibility, nearby refuelling, hunger/starvation/eating,
+flooded versus sheltered hearths, destroyed-wall shelter loss, salt lamps in water,
+high-ground safety, slower wading, Brineback warning and impact, open-shell damage,
+once-per-night spawning and one-time kill rewards.
 
-- A hound warns before charging and keeps its original direction after a sidestep.
-- Staying in the charge path causes one hit.
-- A moth drains fuel; an extinguished lantern loses its ward until refuelled.
-- A nearby moth jams the beacon; removing it resumes signal progress and rescue.
-- Fire repels hounds, and a spent snare cannot trigger twice.
-- Old lantern saves migrate once; a spent new lantern stays spent after reload.
-- A hound charging in an old save resumes with a finite direction.
-- A completed beacon does not block refuelling a nearby lantern.
-- Night travel consumes food; starvation hurts; eating restores hunger.
+These isolated rules construct states for assertions. Screenshot runs use real
+input only. All fourteen game JavaScript files pass Node syntax checks, and
+`git diff --check` is clean. The Brineback warning uses the same 150-unit radius as
+its damage check. Flooding and dry shelter use the same geometry as their display.
 
-These isolated rule tests construct states for assertions. Screenshot playthroughs
-use real input only. All 12 game JavaScript files pass Node syntax checks, and
-`git diff --check` is clean. Visual inspection confirmed readable night silhouettes,
-charge warnings, light-drain labels and the keeper remaining visible beside lamps.
-
-## Screenshot evidence
+## Genuine screenshot evidence
 
 | File | Observed state | Bytes |
 | --- | --- | ---: |
-| `01-keep-the-last-light.jpg` | Night cover: keeper, night clock, health/hunger numbers, six inventory slots, gathered materials, hearth, salt lantern, breakwater and snare. A hound is held back by light while a moth drains the hearth; the beacon reports JAMMED. | 163,010 |
-| `02-the-first-refuge.jpg` | Daytime wood gathering, pickup feedback, cooked food, first camp and partly repaired beacon. | 151,843 |
-| `03-the-fog-arrives.jpg` | Dusk, four built structures, fully repaired beacon and the remaining material budget before the night. | 157,855 |
-| `04-defend-the-light.jpg` | Late-night hound charge, spear-hit feedback, damaged breakwater and a salt ward with 15 seconds of fuel left. | 158,837 |
+| `01-keep-the-last-light.jpg` | Night cover: keeper, clock, health/hunger, satchel and gathered materials, burning hearth, breakwater, salt lamp, rising water and a Brineback crushing-circle warning. | 146,635 |
+| `02-the-first-refuge.jpg` | Daytime gathering at Whisper Grove, pickup feedback, gathered materials, a cooked meal and the first camp. | 148,063 |
+| `03-the-fog-arrives.jpg` | Dusk preparation: completed beacon, burning hearth, wall and salt lamp, with materials left for the night. | 141,727 |
+| `04-defend-the-light.jpg` | A wick moth drains the salt lamp while the keeper defends the camp with a spear. | 137,169 |
 
-All four are real JPEG renders at 1280 × 800. Each is below 256 KiB; the first
-filename is the cover. The cover and late-night frame were selected from the
-continued, input-driven watch. The day and dusk frames are from the fresh watch.
+All four JPEGs are 1280 × 800 and below 256 KiB. No staged screenshot mode, image
+compositing or outside artwork was used. The cover meets every visible survival
+requirement in one actual gameplay frame.
 
 ## Build verification
 
-Node 22.22.0 ran `main.ts` into two fresh directories, using standard-library imports
-and no package installation. The builds completed in 86 ms and 74 ms on this Mac.
-Their relative paths, file sizes and SHA-256 hashes are identical. A separate call
-to the unmodified official `buildDossier` reproduces `dossier.json` byte for byte.
+Node 22.22.0 ran main.ts into two fresh directories in 90 ms and 76 ms. Relative paths, sizes and SHA-256 hashes match
+byte for byte. The official buildDossier independently reproduces dossier.json.
 
-The artifact has 19 files and 22 total entries, totaling 1,595,812 bytes. The game
-has 15 entries and 59,910 bytes. The dossier is 904,357 bytes. Game/output counts,
-sizes, path lengths, screenshot dimensions and the absence of symbolic links were
-checked against the competition caps. These are local checks, not a new platform
-acceptance result.
+The output has 21 files / 24 entries and 1,481,283 bytes. Game files total
+70,119 bytes across 17 entries; the dossier is 837,570 bytes. All game/output
+size, count and path limits, screenshot constraints and absence of symlinks pass.
 
-The unchanged vendor SHA-256 is
+The freshly downloaded kit's starter/vendor/makefun-game.ts is byte-identical to
+our vendor file, SHA-256
 `dc67187521b24025ff952f8c231485a6eb92d6d71d29edd2a08154ffb4376129`.
 
-Local evidence is retained under `output/`: `polish-validation.json`,
-`playwright/watch-report.json`, `playwright/offline-report.json`, and the genuine
-capture candidates. The original submitted screenshots are backed up separately
-under `output/baseline/screenshots/`.
+## Provenance and retained revisions
 
-## Earlier submitted revision
+The previous accepted revision is af747b866053c4b545875ca62f4dcc03d60f4f79.
+Its screenshots, receipt, status and transcript bundle are preserved privately under
+output/round2-baseline/. The first accepted revision also remains recoverable.
 
-The earlier public commit passed the platform's checks and is still the submitted
-entry. Its recorded acceptance result and authentic coding-agent provenance remain
-under `competition/`; those records have not been replaced by local polish results.
-The new submission includes a refreshed export of the complete public coding-agent
-history, original response boundaries and exact recorded provider usage, with the
-same explicit API export limitations as the earlier entry. No messages, times,
-token counts or code are fabricated to fill a gap.
+This entry refreshes all four complete official Codex app-server public histories,
+including the earlier skill-review sessions. ATIF conversion retains unchanged API
+responses, original response groups and exact recorded provider usage. Protected
+instructions and encrypted payloads unavailable in the public export remain declared
+gaps, as in the accepted entries. No messages, timestamps, usage or development code
+are fabricated. Private credentials and receipt claim codes are redacted by the
+kit, never printed or committed. Local evidence and unselected captures remain in
+output/; private platform records and bundles remain in competition/.

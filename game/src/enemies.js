@@ -8,27 +8,28 @@ EW.spawnEnemy = function(w,kind) {
   if(w.enemies.length>=12)return;
   const night=EW.nightAmount(w.time)>.5,type=kind||(night?(Math.random()<.35?'moth':'hound'):'crab');
   for(let k=0;k<20;k++) {
-    const a=Math.random()*Math.PI*2,x=w.player.x+Math.cos(a)*530,y=w.player.y+Math.sin(a)*430;
+    const a=type==='brineback'?.75+(Math.random()-.5)*.5:Math.random()*Math.PI*2,x=w.player.x+Math.cos(a)*530,y=w.player.y+Math.sin(a)*430;
     if(!EW.onLand(x,y,40))continue;
-    const hp=type==='hound'?52:type==='moth'?25:36;
-    w.enemies.push({type,x,y,hp,maxHp:hp,cooldown:1.5,windup:0,stun:0,angle:a,seed:Math.random()*100,hitFlash:0,lunge:0,repel:0});return;
+    const hp=type==='brineback'?224:type==='hound'?52:type==='moth'?25:36;
+    w.enemies.push({type,x,y,hp,maxHp:hp,cooldown:1.5,windup:0,stun:0,angle:a,seed:Math.random()*100,hitFlash:0,lunge:0,repel:0});return true;
   }
 };
 EW.damageEnemy = function(app,e,damage,angle) {
-  const w=app.world;e.hp-=damage;e.stun=.2;e.hitFlash=.18;e.lunge=0;app.hitPause=.035;EW.moveBody(w,e,Math.cos(angle)*24,Math.sin(angle)*24,16,true);
+  const w=app.world;if(e.type==='brineback'&&!(e.recovery>0))damage=Math.ceil(damage*.35);e.hp-=damage;e.stun=e.type==='brineback'?.06:.2;e.hitFlash=.18;e.lunge=0;app.hitPause=.035;const push=e.type==='brineback'?3:24;EW.moveBody(w,e,Math.cos(angle)*push,Math.sin(angle)*push,16,true);
   EW.burst(w,e.x,e.y,'#c7e8cb');EW.floatText(w,e.x,e.y-35,String(damage));app.audio.play('hit');app.shake=3;
-  if(e.hp<=0){w.kills++;w.inventory.salt+=e.type==='hound'?2:1;w.pickupFlash.salt=.7;EW.floatText(w,e.x,e.y-65,'+ GLOW SALT','#a5f4d6');EW.burst(w,e.x,e.y,'#8fe8bd',18);}
+  if(e.hp<=0){w.kills++;w.inventory.salt+=e.type==='brineback'?6:e.type==='hound'?2:1;w.pickupFlash.salt=.7;EW.floatText(w,e.x,e.y-65,e.type==='brineback'?'+6 SALT • TIDEGUARD FELLED':'+ GLOW SALT','#a5f4d6');EW.burst(w,e.x,e.y,'#8fe8bd',18);}
 };
 EW.attack = function(app) {
   const w=app.world,p=w.player;if(p.attack>0 || p.stamina<6)return;
   p.attack=.34;p.stamina-=6;app.audio.tone(260,.08,'triangle',.035,90);
-  for(const e of w.enemies) {const angle=Math.atan2(e.y-p.y,e.x-p.x),delta=Math.atan2(Math.sin(angle-p.angle),Math.cos(angle-p.angle));if(EW.dist(p,e)<108 && Math.abs(delta)<1.2)EW.damageEnemy(app,e,16*w.spear,p.angle);}
+  for(const e of w.enemies) {const angle=Math.atan2(e.y-p.y,e.x-p.x),delta=Math.atan2(Math.sin(angle-p.angle),Math.cos(angle-p.angle));if(e.hp>0&&EW.dist(p,e)<(e.type==='brineback'?145:108) && Math.abs(delta)<1.2)EW.damageEnemy(app,e,16*w.spear,p.angle);}
 };
 EW.updateEnemies = function(app,dt) {
   const w=app.world,p=w.player,night=EW.nightAmount(w.time);
   w.spawnTimer-=dt;if(w.spawnTimer<=0){EW.spawnEnemy(w);w.spawnTimer=night>.5?9:28;}
   for(const e of w.enemies) {
     if(e.hp<=0)continue;e.cooldown-=dt;e.stun-=dt;e.hitFlash=Math.max(0,(e.hitFlash||0)-dt);e.repel=Math.max(0,(e.repel||0)-dt);if(e.stun>0)continue;
+    if(e.type==='brineback'){EW.updateBrineback(app,e,dt);continue;}
     let target=p, speed=e.type==='hound'?92:e.type==='moth'?108:56;
     const lights=w.structures.filter(EW.isLit);
     if(e.type==='moth') {target=lights.sort((a,b)=>EW.dist(e,a)-EW.dist(e,b))[0]||(w.beaconLevel===3?EW.C.beacon:p);}

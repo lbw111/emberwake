@@ -40,9 +40,29 @@ Old charging enemies receive a valid attack direction on load. Nearby lamps rema
 refuellable after the beacon is completed. World labels move aside when they would
 cover the keeper, preserving the silhouette during crowded camp combat.
 
+Tidewatch revision: water advances up the southern coast from dusk, peaks in the
+middle of night and recedes by dawn. Flooded movement is 30% slower. Exposed hearths
+lose 20 seconds of fuel on inundation and cannot burn or be refuelled until dry;
+salt lanterns keep working. A living breakwater shelters a 250 × 200 area north of
+it, sharing the exact geometry between simulation, placement preview and rendering.
+The beacon's raised stone ground is always dry. Waves wear flooded walls down,
+so their remaining health matters; destroyed walls stop protecting their camp.
+
+A Brineback approaches from the southeast once each night. Its 150-unit crushing
+circle has a 1.4-second committed warning, deals 18 damage and harms nearby
+structures. Its shell blocks most spear damage while closed; the impact exposes it
+for a 2.3-second counterattack window. Dodge invulnerability applies normally.
+The creature is optional to defeat: the goal remains protecting the beacon until
+dawn. Defeating it supplies six glow salt for wards and repairs.
+
+The HUD uses a bottom tool belt and on-demand B workbench. World clicks use the
+actual panel bounds, not a second hard-coded layout. The camera anticipates nearby
+tidal danger without hiding the beacon. Etched ground, pine needles, rising water,
+foam and a warm/cool light palette carry the coastal identity. The game defaults to
+this interface during ordinary play; screenshots do not use a hidden presentation
+mode or fabricated simulation state.
+
 Acceptance: playable gather → craft → defend → beacon rescue; meaningful resource
 tradeoffs; Chrome keyboard and mouse test; real day/dusk/night screenshots; no runtime
-requests; deterministic Node 22 output and byte-identical official dossier. The
-earlier entry has already passed competition acceptance. This revision has completed
-local validation and is prepared for a new competition submission; the server's
-acceptance is checked separately after upload.
+requests; deterministic Node 22 output and byte-identical official dossier. Platform
+acceptance is checked separately after each upload.

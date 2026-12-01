@@ -2,8 +2,8 @@
 EW.canAfford = (w,cost) => Object.entries(cost).every(([id,n])=>w.inventory[id]>=n);
 EW.pay = function(w,cost) { for(const [id,n] of Object.entries(cost)) w.inventory[id]-=n; };
 EW.costLabel = cost => Object.entries(cost).map(([id,n])=>`${n} ${id}`).join(' · ');
-EW.nearFire = w => w.structures.find(s=>s.type==='fire' && s.hp>0 && s.fuel>0 && EW.dist(w.player,s)<160);
-EW.isLit = s => s.hp>0 && (s.type==='fire'||s.type==='lantern') && s.fuel>0;
+EW.nearFire = w => w.structures.find(s=>s.type==='fire' && EW.isLit(s) && EW.dist(w.player,s)<160);
+EW.isLit = s => s.hp>0 && !s.soaked && (s.type==='fire'||s.type==='lantern') && s.fuel>0;
 EW.wardRadius = s => s.type==='fire'?155:115;
 EW.canPlace = function(w,type,x,y) {
   if(EW.dist(w.player,{x,y})>190 || !EW.onLand(x,y,60) || EW.dist({x,y},EW.C.beacon)<85 || EW.dist(w.player,{x,y})<36) return false;
@@ -46,6 +46,7 @@ EW.interactCamp = function(app) {
   }
   const light=w.structures.filter(s=>(s.type==='fire'||s.type==='lantern')&&s.hp>0&&EW.dist(w.player,s)<90).sort((a,b)=>EW.dist(w.player,a)-EW.dist(w.player,b))[0];
   if(light) {
+    if(light.soaked){EW.tell(w,'Flooded hearth: build a breakwater to its south, or wait for low tide.');return;}
     const item=light.type==='fire'?'wood':'salt',seconds=light.type==='fire'?35:60;
     if(w.inventory[item]<1){EW.tell(w,`Need 1 ${item}: +${seconds}s of light.`);return;}
     w.inventory[item]--;light.fuel=Math.min(180,light.fuel+seconds);light.hp=Math.min(light.maxHp,light.hp+20);app.audio.play('build');EW.floatText(w,light.x,light.y-40,`+${seconds}s ${light.type==='fire'?'FIRE':'WARD'}`);return;

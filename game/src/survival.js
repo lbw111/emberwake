@@ -10,6 +10,7 @@ EW.updateSurvival = function(app,dt) {
   const w=app.world,p=w.player,i=app.input;
   w.time+=dt;w.alive+=dt;const phase=EW.phaseAt(w.time);
   if(w.phase!==phase){w.phase=phase;EW.tell(w,phase==='DUSK'?'DUSK • Feed the hearth. Something is moving in the fog.':phase==='NIGHT'?'NIGHT • Hounds fear fire. Moths feed on it.':phase==='DAWN'?'DAWN • The fog is breaking. You made it.':'DAY • Gather, repair, prepare.');if(phase==='DAY'){w.day++;for(const r of w.resources)if(r.type==='fruit'||r.type==='reed')r.remaining=r.max;}if(phase==='NIGHT'){EW.spawnEnemy(w,'hound');EW.spawnEnemy(w,'moth');}}
+  EW.updateTide(app,dt);
   const moving=i.has('w','a','s','d','arrowup','arrowleft','arrowdown','arrowright');
   p.hunger=EW.clamp(p.hunger-dt*(.19+(moving?.055:0)+(phase==='NIGHT'?.07:0)),0,100);
   if(p.hunger<=0)p.hp=Math.max(0,p.hp-dt*1.7);
@@ -19,7 +20,7 @@ EW.updateSurvival = function(app,dt) {
   if(length){dx/=length;dy/=length;}
   if(i.take(' ')&&p.stamina>=28&&length&&p.dodge===0){p.dodge=.24;p.stamina-=28;p.dodgeX=dx;p.dodgeY=dy;app.audio.play('dodge');EW.burst(w,p.x,p.y,'#b9d0bc',5);}
   if(p.dodge>0){dx=p.dodgeX;dy=p.dodgeY;length=1;}
-  const speed=EW.C.speed*(p.dodge>0?2.8:1)*(p.hunger<15?.78:1);
+  const speed=EW.C.speed*(p.dodge>0?2.8:1)*(p.hunger<15?.78:1)*(p.wading?.7:1);
   EW.moveBody(w,p,dx*speed*dt,dy*speed*dt);if(length)p.step+=dt*speed*.075;
   const pointer=app.worldPointer();p.angle=Math.atan2(pointer.y-p.y,pointer.x-p.x);
   if(i.has('e'))EW.gather(app);
